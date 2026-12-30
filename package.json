@@ -1,0 +1,13 @@
+{
+  "dependencies": {
+    "esbuild": "^0.25.4",
+    "three": "^0.170.0"
+  },
+  "name": "cdf6",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test"
+  }
+}
