@@ -1,0 +1,51 @@
+# La Chaux-de-Fonds en 3D
+
+Promenade en français dans la ville et visite de MUZOO. Le relief et les volumes proviennent des données topographiques suisses. Les façades, les détails architecturaux, les animaux et leur comportement sont des reconstitutions.
+
+**[Télécharger la visite hors ligne](https://raw.githubusercontent.com/fzennaro/cdf6/main/La-Chaux-de-Fonds-3D.html)** · Enregistrer le fichier HTML sur l’ordinateur, puis l’ouvrir dans Chrome ou Edge avec WebGL 2 activé. Les liens vers les fiches de MUZOO et Street View nécessitent Internet.
+
+![Vue du centre de La Chaux-de-Fonds](docs/ville.jpg)
+
+[Voir la tour Espacité depuis l’avenue Léopold-Robert](docs/espacite.jpg)
+
+## Explorer
+
+- **Survol** et **À pied** se sélectionnent en haut de l’écran ou avec la barre d’espace. Les flèches permettent d’avancer et de tourner. ZQSD et WASD permettent aussi les déplacements latéraux. Maj accélère.
+- Faire glisser la souris pour regarder autour de soi. Les deux axes sont inversés par défaut par rapport à la première version. Le bouton **?** permet de changer le sens. La molette règle l’altitude, la distance parcourue ou le zoom dans le parc.
+- **Lieux** propose notamment la Tour Espacité, la Grande Fontaine et la gare. **Entrée** ouvre la recherche, **M** le plan. Cliquer sur le plan pour se déplacer.
+- **MUZOO** ouvre la visite. **Parc** affiche les 23 étapes. **Depuis l’allée** quitte le gros plan. En gros plan, la caméra suit l’animal. Faire glisser la vue pour reprendre la main et cliquer sur le nom pour se recentrer.
+
+![Visite du parc](docs/muzoo.jpg)
+
+## Développement
+
+Avec Node.js 22 ou version plus récente, depuis la racine du dépôt, exécuter les commandes suivantes.
+
+```sh
+npm ci
+npm test
+npm run build
+```
+
+Le fichier autonome est produit dans `dist/La-Chaux-de-Fonds-3D.html`. La version distribuée à la racine est une copie de ce fichier. Les données nécessaires sont incluses dans `data/`. Il n’y a ni serveur ni clé d’API à configurer.
+
+| Fichier | Rôle |
+| --- | --- |
+| `src/app.js` | Scène Three.js, terrain, bâtiments, navigation et recherche |
+| `src/landmarks.js` | Détails de la tour, de la gare et de la fontaine |
+| `src/zoo.js` | Parc, clôtures, plan et étapes |
+| `src/wildlife.js` | Maillages, profils anatomiques et pelages |
+| `src/roam.js` | Déplacements autonomes et tests des trajectoires |
+| `src/animation.js` | Articulations, appuis, nage, vols et caméra de suivi |
+
+Pour contrôler les 50 individus en situation, exécuter `node build.mjs --test-page`, ouvrir `dist/test.html` et exécuter `verifyHabitat()` dans la console du navigateur une fois la ville affichée. La simulation reproduit 120 secondes de déplacement avec une graine fixe. Elle contrôle les volumes de sécurité circulaires, les contours des enclos et les obstacles modélisés. La fonction de diagnostic est absente de la visite distribuée.
+
+## Sources et limites
+
+- **Office fédéral de topographie swisstopo**. swissBUILDINGS3D 3.0, swissALTI3D, SWISSIMAGE, swissBOUNDARIES3D et Répertoire officiel des adresses de bâtiments. [Catalogue des géodonnées](https://data.geo.admin.ch/) et [conditions de réutilisation](https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices). Les bâtiments du secteur proviennent des dalles 2023. Les dates des autres couches varient.
+- **© contributeurs OpenStreetMap**. Les données adaptées des voies, points d’intérêt, arbres et clôtures sont disponibles dans `data/map.gz` et `data/zooData.json` sous [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). [Attribution et informations](https://www.openstreetmap.org/copyright). Les coordonnées locales sont en mètres, avec X = Est LV95 − 2 553 000 et Z = 1 217 000 − Nord LV95.
+- [Plan de MUZOO de 2023](https://muzoo.ch/wp-content/uploads/2023/09/MUZOO_Plan_zoo2023.pdf) et [répertoire des espèces](https://muzoo.ch/animals/). Les animaux sont des modèles originaux. Les positions, les effectifs et certains aménagements sont illustratifs. La visite couvre une sélection d’espèces du parc extérieur. Les intérieurs du musée et du vivarium ne sont pas inclus.
+- Les détails de la ville ont été dessinés en s’appuyant sur des références visuelles de [la tour et de l’avenue](https://www.hochparterre.ch/nachrichten/presseschau/la-chaux-de-fonds-boomt-und-schrumpft-trotzdem), [la gare](https://commons.wikimedia.org/wiki/File:Gare_CFF_de_la_Chaux-de-Fonds.jpg), [la place de la gare](https://www.blick.ch/fr/suisse/romande/la-chaux-de-fonds-depart-a-la-direction-de-capitale-culturelle-id21260200.html) et [la Grande Fontaine](https://www.myswitzerland.com/en/experiences/explore-the-city-on-foot/). Voir aussi le [guide de la Ville](https://www.chaux-de-fonds.ch/tourisme/Documents/chx_a_pieds.pdf). Les photographies de référence ne sont pas redistribuées.
+- Three.js est intégré sous licence MIT, reproduite dans le fichier HTML.
+
+La maquette est destinée à l’exploration. Elle ne garantit ni l’exhaustivité des lieux ni l’état actuel des rues. Les passages accessibles sur le terrain peuvent différer.

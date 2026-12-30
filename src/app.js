@@ -55,7 +55,9 @@ function facades(){
  }
  return texture(c,true)
 }
+u('closeCut',0)
 const common=`
+uniform float closeCut;
 uniform sampler2D baseMap,hiMap,tex,shad;
 uniform mat4 smat;
 uniform vec3 sun;
@@ -89,6 +91,7 @@ function makeBuildings(buf){
  varying vec4 style;
  uniform sampler2D fac;
  void main(){
+  if(closeCut>0.&&distance(cameraPosition,p)<closeCut)discard;
   vec3 norm=normalize(cross(dFdx(p),dFdy(p)));
   float d=distance(p,cameraPosition),sh=shading(p,.00013);
   float diff=max(0.,dot(norm,sun));
@@ -98,7 +101,11 @@ function makeBuildings(buf){
    vec3 r=vec3(.56,.36,.285);
    if(a.g>a.r*.91)r=vec3(.48,.465,.445);
    if(a.b>a.r)r=vec3(.375,.398,.415);
-   col=mix(r,a,.66)+.045;
+   col=mix(r,a,.61)+.038;
+   if(d<180.&&abs(norm.y)<.97){
+    float tile=fract((p.y+.05)*4.3);
+    col*=1.-.118*(1.-smoothstep(.0,.26,tile))*(1.-smoothstep(10.,38.,d));
+   }
    col*=.82+.32*diff+.035*texture2D(tex,p.xz*.17).g;
   }else{
    float h=p.y-style.x;
@@ -109,11 +116,45 @@ function makeBuildings(buf){
    vec2 uv=vec2(x/(style.z>0.85?9.7:10.4), (row+clamp(fract(fl),.003,.997))/8.);
    vec2 grad=vec2(uv.x,fl/8.);
    vec3 w=textureGrad(fac,uv,dFdx(grad)*.8,dFdy(grad)*.8).rgb;
+   vec3 refl=reflect(normalize(p-cameraPosition),norm);
+   float tint=texture2D(tex,vec2(floor(uv.x*4.),floor(fl))*.041).b;
+   vec3 skyReflect=mix(vec3(.095,.129,.138),vec3(.43,.61,.74),smoothstep(-.23,.38,refl.y));
+   if(w.b>w.r+.015&&fl>.0)w=mix(w,skyReflect*(.61+.56*tint),.52);
    if(fl<0.) w=vec3(.62);
    float t=style.z;
    vec3 paint=t<.2?vec3(.95,.815,.61):t<.34?vec3(.93,.73,.61):t<.48?vec3(.8,.82,.765):t<.64?vec3(.925,.91,.85):t<.85?vec3(.97,.885,.755):vec3(.87,.87,.855);
    col=w*mix(vec3(1.),paint,smoothstep(.45,.95,w.r));
    col*=.83+.17*smoothstep(-.4,2.2,h);
+   if(style.w==4.||style.w==5.){
+    bool drum=style.w==4.;
+    float level=drum?(p.y+7.8)/3.53:(p.y+11.18)/4.09;
+    float line=fract(level);
+    float band=drum?atan(p.z+1.29,p.x-705.66)*6.3662:dot(p.xz,vec2(.72,-.694))*.72;
+    float seam=fract(band);
+    float module=texture2D(tex,vec2(floor(level),floor(band))*.035).g;
+    vec3 glass=mix(vec3(.111,.178,.208),vec3(.56,.712,.79),smoothstep(-.72,.35,refl.y));
+    glass*=.72+.35*module;
+    float metal=step(.60,line)+step(line,.036);
+    col=mix(glass,vec3(.719,.749,.744),min(metal,1.));
+    if(line>.945||abs(line-.63)<.015||seam<.037)col=vec3(.32,.364,.378);
+    if(seam<.017||abs(line-.45)<.007)col=vec3(.72,.735,.715);
+    if(level<0.||p.y>41.9)col=seam<.066?vec3(.417,.44,.454):glass*.93;
+    if(!drum&&level<1.)col=seam<.19?vec3(.754,.747,.717):glass;
+    col+=.125*pow(max(dot(normalize(cameraPosition-p+sun*d),norm),0.),38.);
+   }
+   if(style.w==6.){
+    float ix=dot(p.xz-vec2(411.01,408.3),vec2(.777,-.63));
+    float fx=abs(fract(ix/3.17+.5)-.5)*3.17;
+    float fy=mod(h,4.09);
+    vec3 stone=vec3(.818,.718,.585);
+    col=stone*(.96+.08*texture2D(tex,vec2(floor(ix),floor(h*2.))*.014).r);
+    if(fract(h*2.)<.044||fract(ix+.5*floor(h*2.))<.018)col*=.82;
+    if(fx<.99&&fy>.59&&fy<3.76)col=vec3(.96,.888,.742);
+    if(fx<.816&&fy>.79&&fy<3.58)col=fx<.043||abs(fy-2.74)<.049?vec3(.30,.266,.206):skyReflect*.82;
+    if(fy<.19)col=vec3(.658,.564,.475);
+    if(h<3.74)col=fx>1.06?stone*.83:skyReflect*.72;
+   }
+   col*=.963+.067*texture2D(tex,vec2(x,p.y)*.013).r;
    col*=vec3(.70,.738,.79)+vec3(.49,.414,.32)*diff;
    col+=.034*(texture2D(tex,vec2(x,p.y)*.12).g-.5);
   }
@@ -128,9 +169,15 @@ function makeBuildings(buf){
   if(!b){b={pos:[],attr:[],ind:[]};bins.set(key,b)}
   let min=1e4,max=-1e4,vs=[]
   for(let j=0;j<n;j++){let a=x+read()/50,y=read()/50,c=z+read()/50;min=Math.min(min,y);max=Math.max(max,y);vs.push(a,y,c)}
+  // The topographic envelope of the otter habitat includes the entire outdoor pen.
+  // Its fenced footprint and pond are rendered by the zoo layer instead.
+  if(x===269&&z===-378&&n===61){i+=(nr+nw)*(n<256?1:2);continue}
+  if(x>50&&x<365&&z< -282&&z> -475)recordBuilding(vs)
   if(floor< -600||Math.abs(floor-height(x,z))>8)floor=height(x,z)
   let tint=rand(),sty=kind==2?2:kind==1?3:Math.floor(rand()*3.6),story=kind==2?3.05:kind==1?4.65:3.08+.32*rand()
-  if(Math.abs(x-704)<25&&Math.abs(z)<25&&max-floor>40){sty=2;tint=.96;story=3.14}
+  if(x===700&&z===3)sty=4
+  if(x===658&&z===11)sty=5
+  if(x===416&&z===420){sty=6;floor=-8.62}
   for(let mode of [0,1]){
    let map=[],k=mode?nw:nr
    for(let j=0;j<k;j++){
@@ -190,6 +237,11 @@ function makeLand(){
  col=mix(col,mix(smoothCol,col,.42),near);
  col=mix(col,st.rgb,st.a*near);
  col+=near*(grain*.105+blend*.038);
+ if(distance(p.xz,vec2(837.,-61.))<9.5||distance(p.xz,vec2(406.,401.))<14.||distance(p.xz,vec2(713.,-10.))<18.){
+   vec2 block=fract(mat2(.76,.65,-.65,.76)*p.xz*vec2(1.57,2.84));
+   float grout=smoothstep(.0,.035,min(block.x,block.y));
+   col=mix(col,vec3(.57,.544,.49)*(.85+.15*grout)+grain*.07+blend*.063,near);
+ }
  }
  col*=mix(vec3(.64,.715,.815),vec3(1.06,1.04,1.),sh);
  gl_FragColor=vec4(atmosphere(col,d),1.);
@@ -238,13 +290,13 @@ function wood(){
  c.save();c.translate(256+i*512,0);c.fillStyle='#524333';c.fillRect(-6,160,12,352)
  for(let k=0;k<145;k++){
   let y=40+rand()*295,fac=i?(y+27)/400:Math.sqrt(1-((y-190)/163)**2)
-  let x=(rand()-.5)*fac*(i?370:355),r=16+rand()*29
+  let x=(rand()-.5)*fac*(i?370:355),r=18+rand()*29
   c.globalCompositeOperation='destination-over';c.strokeStyle='#493e34';c.lineWidth=3;c.beginPath();c.moveTo(0,y+65);c.lineTo(x,y);c.stroke();c.globalCompositeOperation='source-over'
-  for(let a=0;a<85;a++){
+  for(let a=0;a<245;a++){
    let ang=rand()*pi*2,len=rand()*r,dx=Math.sin(ang)*len,dy=Math.cos(ang)*len
    let v=clamp((1-y/560-x/550-dy/105+rand()*.32)*(.6+rand()*.55),0,1)
    c.fillStyle=i?'rgb('+(21+51*v)+','+(40+63*v)+','+(32+26*v)+')':'rgb('+(30+106*v)+','+(48+108*v)+','+(22+50*v)+')'
-   c.beginPath();c.arc(x+dx,y+dy,2+rand()*6,0,7);c.fill()
+   c.beginPath();c.ellipse(x+dx,y+dy,1.35+rand()*3,.8+rand()*2.2,ang,0,7);c.fill()
   }
  }c.restore()}
  u('leaf',texture(c))
@@ -252,7 +304,7 @@ function wood(){
  let bins=new Map()
  for(let i=0;i<trees.length;i+=2){
   let x=trees[i]/2,z=trees[i+1]/2,y=height(x,z)-.35,key=Math.floor(x/250)*1000+Math.floor(z/250)
-  let b=bins.get(key);if(!b){b={pos:[],uv:[],ind:[]};bins.set(key,b)}
+  if(x>75&&x<335&&z< -282&&z> -475)zooRocks.push([x,z,.18]);let b=bins.get(key);if(!b){b={pos:[],uv:[],ind:[]};bins.set(key,b)}
   let h=6+rand()*8,w=h*(.68+rand()*.3),a=rand()*pi,bri=.76+rand()*.48,row=rand()>.76?.5:0
   for(let j=0;j<2;j++){
    let dx=Math.cos(a)*w/2,dz=Math.sin(a)*w/2,n=b.pos.length/3;a+=pi*.5
@@ -273,7 +325,7 @@ function initShadow(){
 }
 let shadowX=1e5,shadowZ=1e5,shadowH=-1
 function shadows(){
- let size=altitude>260?1000:altitude>85?520:200,dx=Math.sin(yaw)*size*.36,dz=-Math.cos(yaw)*size*.36
+ let size=zooActive?43:altitude>260?1000:altitude>85?520:146,dx=Math.sin(yaw)*size*.36,dz=-Math.cos(yaw)*size*.36
  if(dist(X+dx-shadowX,Z+dz-shadowZ)<size*.28&&shadowH==size)return
  shadowX=X+dx;shadowZ=Z+dz;shadowH=size
  light.left=light.bottom=-size;light.top=light.right=size;light.updateProjectionMatrix()
@@ -343,6 +395,7 @@ function select(p){
 let noteTimer
 function notice(s){clearTimeout(noteTimer);$('notice').textContent=s;$('notice').hidden=false;noteTimer=setTimeout(()=>$('notice').hidden=true,3000)}
 function mode(w){
+ camera.fov=61;camera.updateProjectionMatrix()
  $('streetview').hidden=!w
  walking=w;$('fly').classList.toggle('sel',!w);$('walk').classList.toggle('sel',w)
  $('hint').innerHTML='<kbd>↑ ↓</kbd> Avancer <span class="gap"></span><kbd>← →</kbd> Tourner <span class="gap"></span>'+(w?'<kbd>Maj</kbd> Accélérer':'Molette · Altitude')
@@ -371,11 +424,16 @@ function jump(p,street=walking){
      X=ax;Z=az;best=score
     }
    }
-   if(n==='Tour Espacité'){X=658;Z=61}
+   if(n==='Tour Espacité'){X=747;Z=-13}
+   if(n==='Gare de La Chaux-de-Fonds'){X=393;Z=391;x=411;z=408}
+   if(n==='Grande Fontaine'){X=823;Z=-51}
   }
   let dx=x-X,dz=z-Z,ds=dist(dx,dz)
   yaw=ds>2?Math.atan2(dx,-dz):nearby(x,z,20)[0]?.[4]??yaw
   pitch=ds>2?clamp(Math.atan2(roof(x,z)-height(X,Z),ds)*.29,-.12,.32):0
+  if(n==='Tour Espacité'){pitch=.457;yaw-=.237;camera.fov=82;camera.updateProjectionMatrix()}
+  if(n==='Gare de La Chaux-de-Fonds')pitch=.139
+  if(n==='Grande Fontaine')pitch=.114
   altitude=1.72
  }else{
   altitude=126;yaw=.42;pitch=-.66;X=x-Math.sin(yaw)*145;Z=z+Math.cos(yaw)*145
@@ -412,10 +470,12 @@ function zoom(dt){
 function frame(now){
  requestAnimationFrame(frame)
  animateZoo(now)
+ animateWater(now)
  let dt=Math.min(.06,(now-lastTime)*.001);lastTime=now
  let a=keys.ArrowUp||keys.w||keys.z?1:0,b=keys.ArrowDown||keys.s?1:0,l=keys.a||keys.q?1:0,r=keys.d?1:0,turn=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)
  let f=a-b-joyY,side=r-l+joyX
  let vert=held+(keys.f?1:0)-(keys.r?1:0)
+ if(f||side||turn)follow=false
  if(turn){yaw+=turn*dt*1.55;dirty=true}
  if(vert)zoom(vert*dt)
  if(f||side){
@@ -426,7 +486,7 @@ function frame(now){
  if(!dirty)return
  let g=height(X,Z),goal=g+altitude
  if(!walking&&altitude<100)goal=Math.max(goal,roof(X,Z)+2)
- eye+=(goal-eye)*Math.min(1,dt*(walking?14:9));eye=Math.max(eye,g+(zooActive?.55:1.4))
+ eye+=(goal-eye)*Math.min(1,dt*(walking?14:9));eye=Math.max(eye,g+(zooActive?.34:1.4))
  dirty=Math.abs(goal-eye)>.02
  if(dist(X-lastX,Z-lastZ)>74){updateLand();lastX=X;lastZ=Z}
  if(altitude<210&&dist(X-roadX,Z-roadZ)>46)paintRoads(X,Z)
@@ -438,7 +498,7 @@ function frame(now){
   m.visible=dist(X-p.x,Z-p.z)<(walking?1650:Math.max(2800,altitude*5))
  }
  renderer.render(scene,camera);drawTags()
- if(now-prevHUD>200||!dirty&&!f&&!side&&!vert&&!turn){
+ if(now-prevHUD>230||!dirty&&!f&&!side&&!vert&&!turn&&!zroot.visible&&!spray.visible){
   prevHUD=now;let near=nearby(X,Z,95,true)[0];streetName=near?near[3][0]:'La Chaux-de-Fonds'
   $('street').textContent=streetName;$('alt').textContent=Math.round(g+1000)+' m · '+(walking?'À pied':'Survol à '+Math.round(altitude)+' m')
   paintMap($('mini'),X,Z,Math.max(475,altitude*3.7),false)
@@ -494,7 +554,7 @@ function controls(){
  canvas.onpointerdown=e=>{pointer=e;canvas.setPointerCapture(e.pointerId)}
  canvas.onpointermove=e=>{
   if(!pointer||e.pointerId!==pointer.pointerId)return
-  yaw-=(e.clientX-pointer.clientX)*.004;pitch=clamp(pitch+(e.clientY-pointer.clientY)*.004,-1.53,1.4);pointer=e;dirty=true
+  follow=false;let dir=$('invertMouse').checked?1:-1; yaw+=dir*(e.clientX-pointer.clientX)*.004;pitch=clamp(pitch-dir*(e.clientY-pointer.clientY)*.004,-1.53,1.4);pointer=e;dirty=true
  }
  canvas.onpointerup=canvas.onpointercancel=()=>pointer=null
  canvas.onwheel=e=>{e.preventDefault();zoom(clamp(-e.deltaY*.0015,-.5,.5))}
@@ -509,6 +569,8 @@ function controls(){
  stick.onpointerup=stick.onpointercancel=()=>{joyX=joyY=0;stick.style.cssText=''}
  function modal(n){keys={};held=0;$(n).showModal()}
  for(let el of document.querySelectorAll('dialog'))el.addEventListener('click',e=>{if(e.target===el){let r=el.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)el.close()}})
+ try{$('invertMouse').checked=localStorage.getItem('cdf6.inverse')!=='0'}catch{}
+ $('invertMouse').onchange=e=>{try{localStorage.setItem('cdf6.inverse',e.target.checked?'1':'0')}catch{}}
  $('help').onclick=()=>modal('info')
  let normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()
  let zentries=stops.map((s,i)=>{let p=[s[1]+' · MUZOO',s[3],-s[4],'Parc'];p.stop=i;return p})
@@ -568,7 +630,7 @@ async function init(){
  u('baseMap',texture(base));u('hiMap',texture(detail));u('tex',noiseTexture());u('fac',facades())
  makeSky();makeBuildings(b);initShadow()
  await progress(73,'Mise en place des rues et des arbres…')
- wood();updateLand=makeLand();prepare();zooScene();zooUI();reset();controls()
+ wood();updateLand=makeLand();prepare();zooScene();zooUI();downtown();reset();controls()
  await progress(94,'Préparation de la vue du centre…')
  frame(performance.now());$('loading').hidden=true
 }
@@ -619,7 +681,7 @@ function streetFurniture(ls,c,x,z){
     let hash2=(hash+Math.floor(k*3))%29
     if(hash2>15||r[1]<5.6)continue
     let off=r[1]*.5-.74,ax=a+dx*k-off*dz,az=b+dz*k+off*dx
-    if(dist(x-ax,z-az)>125)continue
+    if(dist(x-ax,z-az)>125||dist(ax-738,az+9)<16||dist(ax-837,az+61)<12)continue
     if(crossings.some(p=>Math.abs(p[0]-ax)<4&&Math.abs(p[1]-az)<4))continue
     let col=paints[hash2%paints.length],high=hash2%4==0?.22:0
     frameAt(ax,az,dx,dz)

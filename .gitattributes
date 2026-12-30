@@ -1,0 +1,6 @@
+*.jpg binary
+*.gz binary
+*.js text eol=lf
+*.mjs text eol=lf
+*.html text eol=lf
+/La-Chaux-de-Fonds-3D.html binary
