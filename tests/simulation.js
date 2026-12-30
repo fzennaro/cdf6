@@ -18,3 +18,9 @@ window.verifyHabitat = () => {
 }
 window.cameraAngles=()=>[yaw,pitch]
 window.setView=(x,z,a,b)=>{X=x;Z=z;yaw=a;pitch=b;eye=height(x,z)+altitude;dirty=true}
+window.gareStep=(u,d,r)=>{
+ yaw=r?pi/2-stationYaw:pi-stationYaw;pitch=.006
+ let [x,z]=world(u,d),n=Math.max(1,Math.ceil(dist(x-X,z-Z)/.21)),dx=(x-X)/n,dz=(z-Z)/n
+ for(let j=0;j<n;j++)move(dx,dz)
+ dirty=true;return [...stationXY(X,Z),walkLevel(X,Z)]
+}

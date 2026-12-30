@@ -105,7 +105,7 @@ const skinF=`
 function animal(type,x,z,angle,relative=1,young=false,pen){
  const key=type+young
  if(!zooModels.has(key))zooModels.set(key,speciesModel(type,young))
- const {geometry,rig}=zooModels.get(key)
+ const {geometry,rig,skin}=zooModels.get(key)
  const scale=dimensions(type,relative),fly=flying(type)
  const id=String(pen??Object.keys(pens).find(k=>inside(x,z,pens[k]))??stops.find(s=>s[2]===type)?.[0])
  if(!zooAreas.has(id))zooAreas.set(id,habitatArea(pens[id],zooBuildings,zooRocks))
@@ -115,7 +115,8 @@ function animal(type,x,z,angle,relative=1,young=false,pen){
  seedAgent(a,zMotion)
  let un={...U,rig:{value:new V(...rig)},warm:{value:.948+rand()*.071}}
  for(let k of ['stepX','stepY','pose','motion'])un[k]={value:new T.Vector4()}
- const mat=shader(skinF,skinV,{uniforms:un})
+ if(skin)un.pelage={value:skin}
+ const mat=shader(skin?detailF:skinF,skin?detailV:skinV,{uniforms:un})
  const group=new T.Mesh(geometry,mat)
  group.scale.setScalar(scale);zroot.add(group)
  let shadow=new T.Mesh(new T.PlaneGeometry(1,1,6,4),new T.ShaderMaterial({
@@ -177,7 +178,7 @@ function poseAnimal(a,time,dt){
 }
 function followAnimal(initial=false){
  const a=zMotion[zooIndex],p=a.group.position
- let goal=a.angle-(a.fly?.26:.964)
+ let goal=a.angle-(a.fly?.26:a.type==='lynx'?-.814:a.type==='grouse'?-1.53:.964)
  if(initial)orbit=goal
  else orbit+=.049*Math.atan2(Math.sin(goal-orbit),Math.cos(goal-orbit))
  let dx=Math.cos(orbit),dz=-Math.sin(orbit)
@@ -196,7 +197,7 @@ function animateZoo(t){
  if(!near||t-lastSim<24)return
  let dt=Math.min(.088,(t-lastSim)*.001);lastSim=t
  for(let a of zMotion){
-  if(zooActive&&zClose&&a===zMotion[zooIndex]&&!bird(a.type)&&!a.fur){
+  if(zooActive&&zClose&&a===zMotion[zooIndex]&&!a.un.pelage&&!bird(a.type)&&!a.fur){
    a.fur=new T.Mesh(coatGeometry(a.group.geometry,['sheep','alpaca','dog','raccoon'].includes(a.type)),a.group.material)
    a.group.add(a.fur)
   }

@@ -29,11 +29,12 @@ function downtown(){
  const pale=0xd8d5cd,steel=0x778184,iron=0x344349,brass=0xc59a57
  // Tour Espacité, terrace railings and horizontal ledges around the glazed drum.
  const tx=705.66,tz=-1.29
- for(let j=0;j<15;j++){
-  let y=-7.8+j*3.53
-  cyl(tx,y,tz,7.43,7.44,.21,pale,72)
-  ring(tx,y-.14,tz,7.36,.065,steel)
+ for(let j=0;j<=12;j++){
+  let y=-2+j*3.53
+  ring(tx,y,tz,7.39,.048,steel)
  }
+ cyl(tx,41.12,tz,7.71,7.76,1.15,0x972a2b,72)
+ ring(tx,41.77,tz,7.74,.09,0xce4941)
  cyl(tx,42.15,tz,7.59,7.58,.36,steel,72)
  cyl(tx,45.39,tz,7.75,7.75,.3,pale,72)
  ring(tx,43.32,tz,7.5,.064,steel)
@@ -43,31 +44,11 @@ function downtown(){
  }
  cyl(tx,47.16,tz,3.65,3.65,.67,steel)
  cyl(tx,49.4,tz,.075,.03,4.6,iron,8)
- let ad=ctx(1024,120)
- ad.fillStyle='#283341';ad.fillRect(0,0,1024,120);ad.fillStyle='#f5f5ee';ad.textAlign='center';ad.font='500 86px Segoe UI';ad.fillText('E S P A C I T É',512,89)
- sign(ad,711.43,-8.0,3.64,7.25,.87,.865)
- // Gare. The entrance axis follows the front of the station building.
  const stationAngle=.681
  const st=(u,d)=>[411.01+u*.777-d*.63,408.3-u*.63-d*.777]
- for(let i=-3;i<=3;i++){
-  let [x,z]=st(i*3.16,3.94)
-  cyl(x,-6.49,z,.098,.098,4.85,iron,10)
-  cyl(x,-8.18,z,.176,.143,.75,0x60696a)
- }
- for(let k=0;k<2;k++){
-  let [x,z]=st(0,k?2:2.25)
-  box(x,k?-4.02:-4.33,z,k?21.7:22,.18,k?4.91:5.15,k?0x84928f:iron,stationAngle)
- }
- let logo=ctx(1400,180)
- logo.fillStyle='#ece8dc';logo.fillRect(0,0,1400,180)
- logo.fillStyle='#d72829';logo.fillRect(18,17,230,146)
- logo.strokeStyle='white';logo.lineWidth=15;logo.beginPath()
- for(let [x,y,a,b] of [[132,39,132,141],[38,90,226,90],[38,90,88,44],[38,90,88,136],[226,90,176,44],[226,90,176,136]]){logo.moveTo(x,y);logo.lineTo(a,b)}
- logo.stroke();logo.fillStyle='#191c1e';logo.font='bold 126px Arial';logo.fillText('SBB CFF FFS',293,136)
- let [sx,sz]=st(0,3.15)
- sign(logo,sx,-3.15,sz,8.28,1.06,stationAngle+pi)
  for(let j=-2;j<=2;j++){
-  let [x,z]=st(j*4.38,10.33),base=height(x,z),r=.79,angle=stationAngle+pi
+  // Offset the central watch to keep the door accessible.
+  let [x,z]=st(j===0?2.36:j*4.38,10.33),base=height(x,z),r=.79,angle=stationAngle+pi
   cyl(x,base+1.07,z,.051,.051,2.27,steel,16)
   cyl(x,base+.08,z,.26,.26,.15,iron,20)
   part(new T.TorusGeometry(r,.072,10,52),x,base+2.66,z,0xb8bdba,angle)
@@ -125,6 +106,7 @@ function downtown(){
    gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);gl_PointSize=clamp(47./gl_Position.w,1.,6.);
   }`,fragmentShader:'void main(){gl_FragColor=vec4(.91,.986,1.,.73*(1.-smoothstep(.17,.49,length(gl_PointCoord-.5))));}'}))
  scene.add(spray)
+ transitModels(part,sign)
  const obj=add(geom({position:[positions,3],normal:[normals,3],pigment:[colors,3]},indices),shader(`
  varying vec3 normalW,c;
  void main(){
@@ -134,6 +116,16 @@ function downtown(){
   vec3 col=c*(vec3(.698,.749,.785)+max(dot(n,sun),0.)*vec3(.48,.42,.32)+.11*n.y);
   col+=pow(max(dot(normalize(v+sun),n),0.),42.)*.36;
   col*=.79+.23*shade;
+  if(p.x>345.&&p.x<590.&&p.z>316.&&p.z<520.){
+   vec2 uv=mat2(.777,.63,-.63,.777)*(p.xz-vec2(411.01,408.3));
+   if(uv.y>0.&&uv.y<42.&&abs(uv.x)<8.&&p.y<0.){
+    float falloff=smoothstep(0.,.7,p.y+8.31);
+    col*=.82+.18*falloff;
+    col*=1.-.14*smoothstep(5.,8.1,abs(uv.x));
+    if(abs(n.y)>.8&&p.y< -7.8)col+=.075*pow(abs(cos(uv.x*.68)),4.);
+   }
+   col+=.04*(texture2D(tex,(p.xz+p.y)*.12).g-.5);
+  }
   gl_FragColor=vec4(atmosphere(col,fog),1.);
  }`,`varying vec3 p,c,normalW;attribute vec3 pigment;void main(){normalW=normal;c=pigment;p=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`))
  obj.layers.enable(1)

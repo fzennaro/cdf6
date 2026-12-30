@@ -1,6 +1,6 @@
 # La Chaux-de-Fonds en 3D
 
-Promenade en français dans la ville et visite de MUZOO. Le relief et les volumes proviennent des données topographiques suisses. Les façades, les détails architecturaux, les animaux et leur comportement sont des reconstitutions.
+Promenade en français dans la ville et visite de MUZOO. Le relief et les volumes proviennent des données topographiques suisses. La visite utilise sept photographies locales, treize modèles animaliers texturés et des éléments 3D dessinés pour ce projet.
 
 **[Télécharger la visite hors ligne](https://raw.githubusercontent.com/fzennaro/cdf6/main/La-Chaux-de-Fonds-3D.html)** · Enregistrer le fichier HTML sur l’ordinateur, puis l’ouvrir dans Chrome ou Edge avec WebGL 2 activé. Les liens vers les fiches de MUZOO et Street View nécessitent Internet.
 
@@ -14,6 +14,14 @@ Promenade en français dans la ville et visite de MUZOO. Le relief et les volume
 - Faire glisser la souris pour regarder autour de soi. Les deux axes sont inversés par défaut par rapport à la première version. Le bouton **?** permet de changer le sens. La molette règle l’altitude, la distance parcourue ou le zoom dans le parc.
 - **Lieux** propose notamment la Tour Espacité, la Grande Fontaine et la gare. **Entrée** ouvre la recherche, **M** le plan. Cliquer sur le plan pour se déplacer.
 - **MUZOO** ouvre la visite. **Parc** affiche les 23 étapes. **Depuis l’allée** quitte le gros plan. En gros plan, la caméra suit l’animal. Faire glisser la vue pour reprendre la main et cliquer sur le nom pour se recentrer.
+
+Choisir **Gare de La Chaux-de-Fonds** dans **Lieux**. Avancer entre les montres, traverser le hall, continuer dans le passage souterrain et tourner à gauche au fond. L’escalier mène au quai des voies 1 et 2. Les raccourcis **Gare · Hall et passage** et **Gare · Quais et trains** y donnent directement accès. Les deux autres quais sont visibles. Les trains restent en stationnement.
+
+![Quai des voies 1 et 2](docs/quai.jpg)
+
+**Aéroport des Éplatures** ouvre une vue sur les avions stationnés. Les positions des avions, le matériel roulant, les destinations et l’aménagement intérieur de la gare sont illustratifs.
+
+![Avions des Éplatures](docs/avions.jpg)
 
 ![Visite du parc](docs/muzoo.jpg)
 
@@ -33,6 +41,8 @@ Le fichier autonome est produit dans `dist/La-Chaux-de-Fonds-3D.html`. La versio
 | --- | --- |
 | `src/app.js` | Scène Three.js, terrain, bâtiments, navigation et recherche |
 | `src/landmarks.js` | Détails de la tour, de la gare et de la fontaine |
+| `src/transport.js` | Hall de la gare, passage, quais, rames et avions |
+| `src/collection.js` | Chargement des modèles 3D, textures, animation et crédits |
 | `src/zoo.js` | Parc, clôtures, plan et étapes |
 | `src/wildlife.js` | Maillages, profils anatomiques et pelages |
 | `src/roam.js` | Déplacements autonomes et tests des trajectoires |
@@ -44,8 +54,8 @@ Pour contrôler les 50 individus en situation, exécuter `node build.mjs --test-
 
 - **Office fédéral de topographie swisstopo**. swissBUILDINGS3D 3.0, swissALTI3D, SWISSIMAGE, swissBOUNDARIES3D et Répertoire officiel des adresses de bâtiments. [Catalogue des géodonnées](https://data.geo.admin.ch/) et [conditions de réutilisation](https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices). Les bâtiments du secteur proviennent des dalles 2023. Les dates des autres couches varient.
 - **© contributeurs OpenStreetMap**. Les données adaptées des voies, points d’intérêt, arbres et clôtures sont disponibles dans `data/map.gz` et `data/zooData.json` sous [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). [Attribution et informations](https://www.openstreetmap.org/copyright). Les coordonnées locales sont en mètres, avec X = Est LV95 − 2 553 000 et Z = 1 217 000 − Nord LV95.
-- [Plan de MUZOO de 2023](https://muzoo.ch/wp-content/uploads/2023/09/MUZOO_Plan_zoo2023.pdf) et [répertoire des espèces](https://muzoo.ch/animals/). Les animaux sont des modèles originaux. Les positions, les effectifs et certains aménagements sont illustratifs. La visite couvre une sélection d’espèces du parc extérieur. Les intérieurs du musée et du vivarium ne sont pas inclus.
-- Les détails de la ville ont été dessinés en s’appuyant sur des références visuelles de [la tour et de l’avenue](https://www.hochparterre.ch/nachrichten/presseschau/la-chaux-de-fonds-boomt-und-schrumpft-trotzdem), [la gare](https://commons.wikimedia.org/wiki/File:Gare_CFF_de_la_Chaux-de-Fonds.jpg), [la place de la gare](https://www.blick.ch/fr/suisse/romande/la-chaux-de-fonds-depart-a-la-direction-de-capitale-culturelle-id21260200.html) et [la Grande Fontaine](https://www.myswitzerland.com/en/experiences/explore-the-city-on-foot/). Voir aussi le [guide de la Ville](https://www.chaux-de-fonds.ch/tourisme/Documents/chx_a_pieds.pdf). Les photographies de référence ne sont pas redistribuées.
+- [Plan de MUZOO de 2023](https://muzoo.ch/wp-content/uploads/2023/09/MUZOO_Plan_zoo2023.pdf) et [répertoire des espèces](https://muzoo.ch/animals/). Treize modèles texturés sont adaptés de Sketchfab via Objaverse. Les deux espèces de loutres partagent un maillage. Les autres animaux et certains jeunes utilisent les modèles procéduraux du projet. Les positions, les effectifs et certains aménagements sont illustratifs. La visite couvre une sélection d’espèces du parc extérieur. Les intérieurs du musée et du vivarium ne sont pas inclus.
+- Les détails de la ville ont été dessinés en s’appuyant sur des références visuelles de [la tour et de l’avenue](https://www.hochparterre.ch/nachrichten/presseschau/la-chaux-de-fonds-boomt-und-schrumpft-trotzdem), [la gare](https://commons.wikimedia.org/wiki/File:Gare_CFF_de_la_Chaux-de-Fonds.jpg), [la place de la gare](https://www.blick.ch/fr/suisse/romande/la-chaux-de-fonds-depart-a-la-direction-de-capitale-culturelle-id21260200.html) et [la Grande Fontaine](https://www.myswitzerland.com/en/experiences/explore-the-city-on-foot/). Voir aussi le [guide de la Ville](https://www.chaux-de-fonds.ch/tourisme/Documents/chx_a_pieds.pdf). Les photographies utilisées en texture, les modèles réutilisés et les conditions de redistribution sont détaillés dans les [crédits](CREDITS.md) et dans le menu **?** de la visite.
 - Three.js est intégré sous licence MIT, reproduite dans le fichier HTML.
 
 La maquette est destinée à l’exploration. Elle ne garantit ni l’exhaustivité des lieux ni l’état actuel des rues. Les passages accessibles sur le terrain peuvent différer.

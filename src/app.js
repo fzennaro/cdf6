@@ -90,6 +90,48 @@ function makeBuildings(buf){
  const mat=shader(`
  varying vec4 style;
  uniform sampler2D fac;
+ uniform sampler2D tour0,tour2,tour14,gare22,cdf11,cdf12,cdf13;
+ // Map each surveyed wall to four matching image points in the source photograph.
+ vec2 rectified(vec2 uv,vec2 a,vec2 b,vec2 c,vec2 d){
+  vec2 r=a-b+c-d,g=b-c,h=d-c;
+  float det=g.x*h.y-g.y*h.x;
+  vec2 k=vec2(r.x*h.y-r.y*h.x,g.x*r.y-g.y*r.x)/det;
+  vec2 st=(a+(b-a+b*k.x)*uv.x+(d-a+d*k.y)*uv.y)/(1.+dot(k,uv));
+  return vec2(st.x/500.,1.-st.y/667.);
+ }
+ vec3 residence(float id,vec2 uv){
+  vec3 sampleColor=vec3(0.);
+  uv=clamp(uv,.003,.997);
+  if(id==7.)sampleColor=texture2D(cdf11,rectified(uv,vec2(59,222),vec2(309,108),vec2(326,548),vec2(47,526))).rgb;
+  else if(id==8.)sampleColor=texture2D(cdf12,rectified(uv,vec2(164,124),vec2(442,252),vec2(476,556),vec2(115,601))).rgb;
+  else sampleColor=texture2D(cdf13,rectified(uv,vec2(101,163),vec2(403,300),vec2(421,523),vec2(50,571))).rgb;
+  return sampleColor;
+ }
+ vec3 towerWall(vec3 pos){
+  vec2 q=pos.xz-vec2(705.66,-1.29);
+  float x=dot(q,vec2(.735,-.679)),z=dot(q,vec2(.679,.735));
+  float h=pos.y;vec3 sampleColor=vec3(0.);
+  float a=atan(x,z);
+  if(x< -6.18){
+   float u=clamp((x+19.5)/13.3,0.,1.);
+   if(h< -2.)sampleColor=texture2D(tour0,vec2((116.+u*102.)/500.,1.-(489.+clamp((-2.-h)/10.,0.,1.)*110.)/667.)).rgb;
+   else if(x< -18.8)sampleColor=texture2D(tour14,vec2((136.+clamp(z*.12+.5,0.,1.)*59.)/500.,1.-(105.+clamp((41.-h)/43.,0.,1.)*231.)/667.)).rgb;
+   else sampleColor=texture2D(tour0,rectified(vec2(u,clamp((41.-h)/43.,0.,1.)),vec2(127,168),vec2(218,157),vec2(213,488),vec2(122,495))).rgb;
+  }else if(h< -2.){
+   float fx=clamp(a/2.48+.5,.005,.995);
+   float fy=clamp((-2.-h)/10.,0.,1.);
+   sampleColor=texture2D(tour2,vec2((mix(186.,155.,fy)+fx*mix(531.,583.,fy))/960.,1.-(145.+fy*392.)/640.)).rgb;
+  }else{
+  float l=(h+2.)/3.53;
+  float t=clamp(1.-l/12.,0.,1.);
+  float f=fract(a*1.27324+.5);
+  float v=104.+301.*t+68.*t*t+pow(abs(f-.5)*2.,2.)*mix(6.,1.6,t);
+  if(l>12.)v=clamp(103.-(l-12.)*45.,54.,103.)+4.*abs(f-.5);
+  sampleColor=texture2D(tour0,vec2((mix(261.,251.,t)+f*mix(76.,100.,t))/500.,1.-v/667.)).rgb;
+  }
+  return sampleColor;
+ }
+
  void main(){
   if(closeCut>0.&&distance(cameraPosition,p)<closeCut)discard;
   vec3 norm=normalize(cross(dFdx(p),dFdy(p)));
@@ -97,6 +139,7 @@ function makeBuildings(buf){
   float diff=max(0.,dot(norm,sun));
   vec3 col;
   if(style.w<0.){
+   // Roof colours follow the aerial mosaic.
    vec3 a=aerial(p.xz);
    vec3 r=vec3(.56,.36,.285);
    if(a.g>a.r*.91)r=vec3(.48,.465,.445);
@@ -154,6 +197,36 @@ function makeBuildings(buf){
     if(fy<.19)col=vec3(.658,.564,.475);
     if(h<3.74)col=fx>1.06?stone*.83:skyReflect*.72;
    }
+   if(style.w==4.)col=towerWall(p)*1.12;
+   if(style.w==6.){
+    vec2 q=p.xz-vec2(411.01,408.3);
+    float u=dot(q,vec2(.777,-.63)),v=dot(q,vec2(.63,.777));
+    if(abs(u)<2.58&&p.y< -4.86&&v<27.)discard;
+    if(v<2.1&&abs(u)<15.6){
+     vec2 st=vec2(.501-u*.026,1.-(.827-clamp((p.y+8.42)/13.61,0.,1.)*.529));
+     col=texture2D(gare22,st).rgb*1.19;
+    }
+   }
+   if(style.w>=7.){
+    vec2 q=style.w==7.?p.xz-vec2(559.38,-181.14):style.w==8.?p.xz-vec2(544.7,-167.08):p.xz-vec2(493.9,-118.52);
+    float span=style.w==7.?14.:style.w==8.?15.1:17.5;
+    vec2 a=vec2(dot(q,vec2(-.724,.69))/span+(style.w==8.?.563:1.),1.-h/(style.w==7.?15.9:style.w==8.?16.2:13.1));
+    if(dot(q,vec2(.69,.724))<2.25)col=residence(style.w,a)*1.11;
+   }
+   if(style.w<3.&&fl>=1.&&d<265.&&distance(p.xz,vec2(-1840.,1952.))>250.){
+    float id=t<.285?7.:t<.55?8.:9.;
+    vec2 pr=vec2(fract(x/(id==9.?16.7:13.7)+t),1.-fract((fl-1.)/3.));
+    pr.y=id==7.?.065+pr.y*.592:id==8.?.047+pr.y*.614:.107+pr.y*.573;
+    vec3 tintWall=residence(id,pr);
+    col=mix(col,tintWall*paint*1.18,.95*(1.-smoothstep(160.,265.,d)));
+   }
+   if(distance(p.xz,vec2(-1840.,1952.))<245.){
+    float xx=dot(p.xz,vec2(.816,-.578));
+    vec3 steel=vec3(.81,.82,.8)*(.93+.07*sin(xx*26.));
+    col=h<5.4?mix(steel,vec3(.11,.32,.46),.17):steel;
+    if(h>3.6&&h<4.82)col=fract(xx*.74)>.94?steel:skyReflect*.86;
+    if(h<5.39&&mod(xx,17.)<.41||h>5.3&&h<5.74)col=vec3(.24,.36,.45);
+   }
    col*=.963+.067*texture2D(tex,vec2(x,p.y)*.013).r;
    col*=vec3(.70,.738,.79)+vec3(.49,.414,.32)*diff;
    col+=.034*(texture2D(tex,vec2(x,p.y)*.12).g-.5);
@@ -178,6 +251,9 @@ function makeBuildings(buf){
   if(x===700&&z===3)sty=4
   if(x===658&&z===11)sty=5
   if(x===416&&z===420){sty=6;floor=-8.62}
+  if(x===567&&z===-173)sty=7
+  if(x===559&&z===-165)sty=8
+  if(x===504&&z===-111)sty=9
   for(let mode of [0,1]){
    let map=[],k=mode?nw:nr
    for(let j=0;j<k;j++){
@@ -225,7 +301,20 @@ const terrain=[]
 function makeLand(){
  const mat=shader(`uniform sampler2D road;uniform vec2 roadC;
  void main(){
+ vec2 stn=mat2(.777,.63,-.63,.777)*(p.xz-vec2(411.01,408.3));
+ if(stn.y>23.8&&stn.y<41.72&&abs(stn.x)<2.63||stn.y>36.9&&stn.y<41.74&&stn.x>2.42&&stn.x<14.3)discard;
  float d=distance(cameraPosition,p);vec3 col=aerial(p.xz);
+ if(distance(p.xz,vec2(-1850.,1965.))<235.){
+  vec2 strip=mat2(.817,.577,-.577,.817)*(p.xz-vec2(-1825.2,1922.));
+  if(strip.y> -11.&&strip.y<22.&&strip.x> -178.&&strip.x<146.){
+   float panel=.011*sin(floor(strip.x/5.)*18.+floor(strip.y/5.)*35.);
+   vec2 f=fract(strip*.2);
+   float edge=1.-smoothstep(.001,.009,min(f.x,f.y));
+   vec3 apron=vec3(.532,.531,.502)+vec3(panel-edge*.072+.075*(texture2D(tex,p.xz*.09).g-.5));
+   if(abs(strip.y)<.11||abs(mod(strip.x-2.,26.)-13.)<.088&&strip.y>0.&&strip.y<15.)apron=vec3(.97,.72,.15);
+   col=mix(col,apron,1.-smoothstep(220.,420.,d));
+  }
+ }
  float sh=shading(p,.00012);
  vec2 uv=(p.xz-roadC)/512.+.5;
  float near=1.-smoothstep(78.,205.,d);
@@ -233,6 +322,7 @@ function makeLand(){
  vec4 st=texture2D(road,vec2(uv.x,1.-uv.y));
  float grain=texture2D(tex,p.xz*.125).x-.5;
  float blend=texture2D(tex,p.xz*.014).g-.5;
+ if(distance(p.xz,vec2(-1850.,1965.))<235.)near=0.;
  vec3 smoothCol=col.g>col.r*1.07?vec3(.33,.427,.205):vec3(.536,.522,.483);
  col=mix(col,mix(smoothCol,col,.42),near);
  col=mix(col,st.rgb,st.a*near);
@@ -339,7 +429,11 @@ function roof(x,z){
  ray.set(new V(x,850,z),new V(0,-1,0));ray.far=1600
  let hit=ray.intersectObjects(blocks,false)[0];return Math.max(height(x,z),hit?hit.point.y:-900)
 }
-function blocked(x,z){return roof(x,z)>height(x,z)+1.23}
+function blocked(x,z){
+ const h=stationPath(x,z)
+ if(h!==undefined)return h===null||(walking&&dist(X-x,Z-z)<1.2&&Math.abs(walkLevel(X,Z)-h)>1.05)
+ return roof(x,z)>height(x,z)+1.23
+}
 function prepare(){
  for(let r of roads){
   let l=Infinity,b=Infinity,t=-Infinity,a=-Infinity
@@ -348,6 +442,8 @@ function prepare(){
  }
  let picks=['Tour Espacité','Gare de La Chaux-de-Fonds','Musée international de l\'horlogerie','Grande Fontaine','Place du Marché','Grand Temple','Avenue Léopold-Robert','Villa Turque','La Maison Blanche','Bois du Petit-Château','Stade de la Charrière','Musée des Beaux-Arts','Théâtre populaire romand','Synagogue de La Chaux-de-Fonds','Villa Fallet','Musée paysan et artisanal','Réserve naturelle du Doubs à Biaufond']
  suggestions=picks.map(n=>places.filter(p=>p[0]==n).sort((a,b)=>Number(a[3]=='Transport')-Number(b[3]=='Transport'))[0]).filter(Boolean)
+ places.push(...visitors)
+ suggestions.splice(4,0,...visitors)
  for(let p of suggestions)makeTag(p)
 }
 function nearby(x,z,range=90,named=false){
@@ -384,6 +480,8 @@ function drawTags(){
   let w=Math.min(148,p[0].length*3.35+20)
   let visible=showTags&&v.z<1&&v.z>0&&x>w+5&&x<innerWidth-w-5&&y>130&&y<innerHeight-85&&(chosen||(!target||p!=target)&&d<(walking?180:1600)&&used.length<5&&!used.some(([a,b,q])=>Math.abs(x-a)<w+q+30&&Math.abs(y-b)<74))
   if(x<250&&y>innerHeight-260&&!chosen)visible=false
+  if(walking&&p[0]==='Tour Espacité'&&d<90)visible=false
+  if(walking&&(visitors.includes(p)||p[0]==='Gare de La Chaux-de-Fonds')&&d<95)visible=false
   el.hidden=!visible
   if(visible){el.style.left=x+'px';el.style.top=y+'px';used.push([x,y,w])}
  }
@@ -424,21 +522,22 @@ function jump(p,street=walking){
      X=ax;Z=az;best=score
     }
    }
-   if(n==='Tour Espacité'){X=747;Z=-13}
+   if(n==='Tour Espacité'){X=745;Z=8}
    if(n==='Gare de La Chaux-de-Fonds'){X=393;Z=391;x=411;z=408}
    if(n==='Grande Fontaine'){X=823;Z=-51}
   }
   let dx=x-X,dz=z-Z,ds=dist(dx,dz)
   yaw=ds>2?Math.atan2(dx,-dz):nearby(x,z,20)[0]?.[4]??yaw
   pitch=ds>2?clamp(Math.atan2(roof(x,z)-height(X,Z),ds)*.29,-.12,.32):0
-  if(n==='Tour Espacité'){pitch=.457;yaw-=.237;camera.fov=82;camera.updateProjectionMatrix()}
+  if(n==='Tour Espacité'){pitch=.457;yaw-=.115;camera.fov=82;camera.updateProjectionMatrix()}
   if(n==='Gare de La Chaux-de-Fonds')pitch=.139
   if(n==='Grande Fontaine')pitch=.114
   altitude=1.72
  }else{
   altitude=126;yaw=.42;pitch=-.66;X=x-Math.sin(yaw)*145;Z=z+Math.cos(yaw)*145
  }
- X=clamp(X,-5950,5950);Z=clamp(Z,-7950,4950);eye=height(X,Z)+altitude
+ if(street||visitors.includes(p))visitorStart(p)
+ X=clamp(X,-5950,5950);Z=clamp(Z,-7950,4950);eye=(walking?walkLevel(X,Z):height(X,Z))+altitude
  notice(n);dirty=true
 }
 function switchMode(w){
@@ -484,7 +583,7 @@ function frame(now){
   dirty=true
  }
  if(!dirty)return
- let g=height(X,Z),goal=g+altitude
+ let g=walking?walkLevel(X,Z):height(X,Z),goal=g+altitude
  if(!walking&&altitude<100)goal=Math.max(goal,roof(X,Z)+2)
  eye+=(goal-eye)*Math.min(1,dt*(walking?14:9));eye=Math.max(eye,g+(zooActive?.34:1.4))
  dirty=Math.abs(goal-eye)>.02
@@ -497,7 +596,7 @@ function frame(now){
   let p=m.geometry.boundingSphere.center
   m.visible=dist(X-p.x,Z-p.z)<(walking?1650:Math.max(2800,altitude*5))
  }
- renderer.render(scene,camera);drawTags()
+ renderer.render(scene,camera);drawTags();stationUi()
  if(now-prevHUD>230||!dirty&&!f&&!side&&!vert&&!turn&&!zroot.visible&&!spray.visible){
   prevHUD=now;let near=nearby(X,Z,95,true)[0];streetName=near?near[3][0]:'La Chaux-de-Fonds'
   $('street').textContent=streetName;$('alt').textContent=Math.round(g+1000)+' m · '+(walking?'À pied':'Survol à '+Math.round(altitude)+' m')
@@ -582,7 +681,7 @@ function controls(){
   $('caption').textContent=s?(list.length?'Résultats dans la commune':'Aucun lieu trouvé. Essaie un nom plus court.'):'Lieux à découvrir'
   $('results').replaceChildren();$('results').scrollTop=0
   for(let p of list){
-   let el=document.createElement('button');el.innerHTML=icon(p[3]=='Musée'?'museum':p[3]=='Rue'?'map':'pin');el.append(document.createTextNode(p[0]));let desc=document.createElement('small');desc.textContent=p[3];el.append(desc);el.onclick=()=>jump(p);$('results').append(el)
+   let el=document.createElement('button');el.innerHTML=icon(p[3]=='Musée'?'museum':p[3]=='Rue'?'map':'pin');el.append(document.createTextNode(p[0]));let desc=document.createElement('small');desc.textContent=p[3];el.append(desc);el.onclick=()=>jump(p,walking||p[0]==='Gare de La Chaux-de-Fonds'||visitors.includes(p));$('results').append(el)
   }
  }
  q.oninput=fill;q.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();e.stopPropagation();$('results').firstChild?.click()}}
@@ -620,6 +719,7 @@ async function init(){
  let files=JSON.parse($('data').textContent);$('data').remove()
  let progress=async(n,txt)=>{ $('loadmsg').textContent=txt;$('progress').value=n;await new Promise(r=>setTimeout(r,22))}
  await progress(18,'Lecture des données de la commune…')
+ let assets=collection(files.splice(5))
  let [h,mp,b,im,hi]=await Promise.all(files.map((f,i)=>unpack(f,i>=3)));files=null
  base=im;detail=hi
  dem=new Int16Array(h)
@@ -628,7 +728,7 @@ async function init(){
  ;[places,addresses,roads,trees,boundary,crossings]=JSON.parse(new TextDecoder().decode(mp))
  await progress(48,'Assemblage des bâtiments et des toitures…')
  u('baseMap',texture(base));u('hiMap',texture(detail));u('tex',noiseTexture());u('fac',facades())
- makeSky();makeBuildings(b);initShadow()
+ await assets;makeSky();makeBuildings(b);initShadow()
  await progress(73,'Mise en place des rues et des arbres…')
  wood();updateLand=makeLand();prepare();zooScene();zooUI();downtown();reset();controls()
  await progress(94,'Préparation de la vue du centre…')

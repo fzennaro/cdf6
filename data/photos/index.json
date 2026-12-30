@@ -1,0 +1,37 @@
+{
+  "tour0": {
+    "name": "Tour_Espacité_2022.jpg",
+    "author": "Tschubby",
+    "version": "3.0"
+  },
+  "tour2": {
+    "name": "Espacité_(La_Chaux-de-Fonds)-03.jpg",
+    "author": "MHM55",
+    "version": "4.0"
+  },
+  "tour14": {
+    "name": "Tour_Espacité_2026.jpg",
+    "author": "Tschubby",
+    "version": "3.0"
+  },
+  "gare22": {
+    "name": "Gare_CFF_de_la_Chaux-de-Fonds.jpg",
+    "author": "Giruno",
+    "version": "4.0"
+  },
+  "cdf11": {
+    "name": "CdF_NumaDroz45_20260627_191428.jpg",
+    "author": "Zwantzig",
+    "version": "4.0"
+  },
+  "cdf12": {
+    "name": "CdF_NumaDroz47_20260627_191421.jpg",
+    "author": "Zwantzig",
+    "version": "4.0"
+  },
+  "cdf13": {
+    "name": "CdF_NumaDroz55_20260627_191526.jpg",
+    "author": "Zwantzig",
+    "version": "4.0"
+  }
+}
