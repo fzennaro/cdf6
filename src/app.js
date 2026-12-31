@@ -60,9 +60,9 @@ function facades(){
  }
  return texture(c,true)
 }
-u('closeCut',0)
+u('closeCut',0);u('headlamp',0)
 const common=`
-uniform float closeCut;
+uniform float closeCut,headlamp;
 uniform sampler2D baseMap,hiMap,regional,tex,shad;
 uniform mat4 smat;
 uniform vec3 sun;
@@ -87,6 +87,11 @@ float shading(vec3 pt,float bias){
  }return mix(1.,s*.25,f);
 }
 vec3 atmosphere(vec3 c,float d){
+ if(headlamp>.5&&d<105.){
+  vec3 view=(viewMatrix*vec4(p,1.)).xyz;
+  float beam=length(vec2(view.x*.69,view.y+.016*d))/(1.2+d*.22);
+  c+=vec3(.33,.306,.23)*(1.-smoothstep(.15,1.,beam))*(1.-smoothstep(18.,105.,d));
+ }
  float haze=1.-exp(-d*.000275*mix(1.,1.7,fade));
  return mix(c,vec3(.78,.855,.905),haze);
 }
@@ -306,8 +311,21 @@ function paintRoads(x,z){
 }
 const terrain=[]
 function makeLand(){
+ u('boreActive',0)
+ u('bore',Array.from({length:28},()=>new T.Vector4()))
  const mat=shader(`uniform sampler2D road;uniform vec2 roadC;
+ uniform vec4 bore[28]; uniform float boreActive;
  void main(){
+ if(boreActive>.5&&distance(p,cameraPosition)<270.){
+  for(int k=1;k<28;k++){
+   vec4 a=bore[k-1],b=bore[k];
+   if(max(a.w,b.w)<.5)continue;
+   vec2 v=b.xz-a.xz;
+   float t=clamp(dot(p.xz-a.xz,v)/max(.01,dot(v,v)),0.,1.);
+   vec3 q=mix(a.xyz,b.xyz,t);
+   if(distance(q.xz,p.xz)<3.43&&p.y<q.y+6.7&&p.y>q.y-.2)discard;
+  }
+ }
  vec2 stn=mat2(.777,.63,-.63,.777)*(p.xz-vec2(411.01,408.3));
  if(stn.y>23.8&&stn.y<41.72&&abs(stn.x)<2.63||stn.y>36.9&&stn.y<41.74&&stn.x>2.42&&stn.x<14.3)discard;
  float d=distance(cameraPosition,p);vec3 col=aerial(p.xz);
@@ -511,6 +529,11 @@ function reset(){
  mode(false);select(null);X=185;Z=486.2;altitude=255;yaw=.819;pitch=-.418;eye=height(X,Z)+altitude;dirty=true
 }
 function jump(p,street=walking){
+ if(p===roomStop||p[0]==='Vivarium'||p.viva!=null){visitRoom(p.viva,p.viva!=null);return}
+ if(p[0]==="Loutre d'Europe"||p[0]==='Loutres Cendrées'){
+  zooStop(stops.findIndex(stop=>stop[2]===(p[0]==='Loutres Cendrées'?'smallotter':'otter')))
+  return
+ }
  if(p.stop!=null||p[0].toLowerCase()==='muzoo'||p[0].includes('Bois du Petit-Château')){zooStop(p.stop??0);return}
  exitZoo()
  $('find').close();$('atlas').close();select(p);mode(street)
@@ -572,7 +595,8 @@ function move(dx,dz){
  }X=nx;Z=nz
 }
 function zoom(dt){
- if(pilot)return
+ if(indoors){gallery.camera.fov=clamp(gallery.camera.fov*Math.exp(-dt),18,75);return}
+ if(pilot||driver)return
  if(watchPlane>=0){flightDistance=clamp(flightDistance*Math.exp(-dt),.67,2.8);dirty=true;return}
  if(zooActive){camera.fov=clamp(camera.fov*Math.exp(-dt*1.5),10,78);camera.updateProjectionMatrix();dirty=true;return}
  if(walking){let d=clamp(dt*13,-6,6),n=Math.ceil(Math.abs(d)/.5);for(let i=0;i<n;i++)move(Math.sin(yaw)*d/n,-Math.cos(yaw)*d/n)}
@@ -581,6 +605,7 @@ function zoom(dt){
 }
 function frame(now){
  requestAnimationFrame(frame)
+ if(indoors)return roomFrame(now)
  advanceTraffic(now)
  animateZoo(now)
  animateWater(now)
@@ -590,7 +615,7 @@ function frame(now){
  let vert=held+(keys.f?1:0)-(keys.r?1:0)
  if(f||side||turn)follow=false
  if(onboard?.outside){onboard.orbit+=(turn+side)*dt*1.3;turn=side=f=vert=0}
- else if(pilot){turn=side=f=vert=0}
+ else if(pilot||driver){turn=side=f=vert=0}
  else if(watchPlane>=0){flightOrbit+=(turn+side)*dt*1.3;flightElevation=clamp(flightElevation+f*dt,.03,1.2);turn=0;side=0;f=0}
  if(turn){yaw+=turn*dt*1.55;dirty=true}
  if(vert)zoom(vert*dt)
@@ -607,14 +632,14 @@ function frame(now){
  dirty=Math.abs(goal-eye)>.02}else dirty=true
  if(dist(X-lastX,Z-lastZ)>74){updateLand();lastX=X;lastZ=Z}
  if(altitude<210&&dist(X-roadX,Z-roadZ)>46)paintRoads(X,Z)
- U.fade.value=walking?1:0
+ updateBore();U.fade.value=walking?1:0;U.headlamp.value=driver?.lights?1:0
  camera.position.set(X,eye,Z);camera.rotation.set(pitch,-yaw,pilot?.roll||0,'YXZ');camera.updateMatrixWorld()
  shadows()
  for(let m of [...blocks,...treeBlocks]){
   let p=m.geometry.boundingSphere.center
   m.visible=dist(X-p.x,Z-p.z)<(walking?1650:Math.max(2800,altitude*5))
  }
- renderer.render(scene,camera);drawTags();stationUi();trafficUi()
+ renderer.render(scene,camera);drawTags();stationUi();trafficUi();drawPanel()
  if(now-prevHUD>230||!dirty&&!f&&!side&&!vert&&!turn&&!zroot.visible&&!spray.visible){
   prevHUD=now;let near=nearby(X,Z,95,true)[0];streetName=platformAt(X,Z)?.name||near?.[3]?.[0]|| (dist(X,Z)<4000?'La Chaux-de-Fonds':'Canton de Neuchâtel')
   $('street').textContent=onboard?'À bord · '+onboard.train.state.destination:watchPlane>=0?'Les Éplatures':streetName;$('alt').textContent=Math.round(g+1000)+' m · '+(onboard?'Train':pilot?'Pilotage':watchPlane>=0?'Suivi aérien':walking?'À pied':'Survol à '+Math.round(altitude)+' m')
@@ -676,7 +701,13 @@ function controls(){
  let pointer=null
  canvas.onpointerdown=e=>{pointer=e;canvas.setPointerCapture(e.pointerId)}
  canvas.onpointermove=e=>{
-  if(pilot||!pointer||e.pointerId!==pointer.pointerId)return
+  if(indoors&&pointer&&e.pointerId===pointer.pointerId){
+   const rot=gallery.camera.rotation,dir=$('invertMouse').checked?1:-1
+   rot.y-=dir*(e.clientX-pointer.clientX)*.004
+   rot.x=clamp(rot.x-dir*(e.clientY-pointer.clientY)*.004,-1.12,1.1)
+   pointer=e;return
+  }
+  if(pilot||driver||!pointer||e.pointerId!==pointer.pointerId)return
   if(onboard?.outside){onboard.orbit+=($('invertMouse').checked?1:-1)*(e.clientX-pointer.clientX)*.005;pointer=e;return}
   follow=false;let dir=$('invertMouse').checked?1:-1; if(watchPlane>=0){flightOrbit+=dir*(e.clientX-pointer.clientX)*.005;flightElevation=clamp(flightElevation+dir*(e.clientY-pointer.clientY)*.004,.03,1.2);pointer=e;dirty=true;return} yaw+=dir*(e.clientX-pointer.clientX)*.004;pitch=clamp(pitch-dir*(e.clientY-pointer.clientY)*.004,-1.53,1.4);pointer=e;dirty=true
  }
@@ -698,14 +729,14 @@ function controls(){
  $('help').onclick=()=>modal('info')
  let normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()
  let zentries=stops.map((s,i)=>{let p=[s[1]+' · MUZOO',s[3],-s[4],'Parc'];p.stop=i;return p})
- let all=[...zentries,...places,...addresses];for(let p of all){
+ let all=[...zentries,...places,...addresses,...exhibits.map(([name],i)=>Object.assign([name,...roomStop.slice(1)],{viva:i}))];for(let p of all){
   p.norm=normalize(p[0])
   if(p.halt)p.stationName=normalize(p.halt.name)
  }
  const q=$('query')
  function fill(){
   let s=normalize(q.value),words=s.split(' '),list=s?all.filter(p=>words.every(w=>p.norm.includes(w)||p.stationName?.includes(w))).sort((a,b)=>score(b)-score(a)).slice(0,80):suggestions
-  function score(p){return (p.stationName===s?120:p.norm==s?100:0)+(p.halt?7:0)+(p.norm.startsWith(s)?15:0)+(p.norm.includes(s)?6:0)+(p[3]=='Rue'?4:0)+(suggestions.includes(p)?5:0)-p.norm.length*.08}
+  function score(p){return (p.stationName===s?120:p.norm==s?100:0)+(p===roomStop||p.stop!=null||p.viva!=null?110:0)+(p.halt?7:0)+(p.norm.startsWith(s)?15:0)+(p.norm.includes(s)?6:0)+(p[3]=='Rue'?4:0)+(suggestions.includes(p)?5:0)-p.norm.length*.08}
   $('caption').textContent=s?(list.length?'Résultats dans la région':'Aucun lieu trouvé. Essaie un nom plus court.'):'Lieux à découvrir'
   $('results').replaceChildren();$('results').scrollTop=0
   for(let p of list){
@@ -735,6 +766,15 @@ function controls(){
   if(document.querySelector('dialog[open]'))return
   let k=e.key.length==1?e.key.toLowerCase():e.key
   if(k==' '||k.startsWith('Arrow')||k=='Enter')e.preventDefault()
+  if(indoors&&['Escape',' ','m','Enter'].includes(k)){
+   if(!e.repeat){if(k==='Escape')$('vReturn').click();if(k===' ')$('vClose').click();if(k==='Enter')$('search').click()}
+   return
+  }
+  if(driver&&cabKeys[k]){
+   e.preventDefault()
+   if(!e.repeat||['up','down'].includes(cabKeys[k]))cabInput(cabKeys[k])
+   return
+  }
   if(!e.repeat){
    if(pilot&&k==='v')toggleCabin();if(k==' '&&!pilot)switchMode(!walking);if(k=='m')$('map').click();if(k=='Enter')$('search').click();if(k=='Escape'){if(onboard||watchPlane>=0)endTrip();else select(null);dirty=true}
   }keys[k]=true
@@ -763,7 +803,7 @@ async function init(){
  await progress(73,'Mise en place des rues et des arbres…')
  wood();updateLand=makeLand();prepare();zooScene();zooUI();downtown()
  // The regional platforms are built with the vehicles in downtown().
- suggestions.push(...railPlaces);places.push(...railPlaces)
+ suggestions.push(roomStop,...railPlaces);places.push(roomStop,...railPlaces)
  for(const place of railPlaces)makeTag(place)
  reset();controls()
  await progress(94,'Préparation de la vue du centre…')

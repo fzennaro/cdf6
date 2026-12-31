@@ -1,7 +1,7 @@
 import {ready,flyPlane} from './flying.js'
 let pilot=null
 function startPilot(index){
- mode(false);select(null);keys={};held=joyX=joyY=0;watchPlane=index
+ mode(false);select(null);$('notice').hidden=true;keys={};held=joyX=joyY=0;watchPlane=index
  pilot=ready(aircraft[index].jet,height)
  document.body.classList.add('planeView','piloting','cockpit')
  for(const plane of aircraft)plane.root.visible=false

@@ -19,7 +19,7 @@ const stops=[
 [26,"Cochons d’Inde","cavy",220,379,216,379,13,"Regarde le museau arrondi et les oreilles courtes de ces petits rongeurs."],
 [25,"Oies et poules","goose",222,369,221,365,26,"Compare le bec plat de l’oie avec le bec court des poules de la basse-cour."],
 [27,"Canards de Poméranie","duck",237,372,242,372,15,"Cherche le plastron blanc sur le plumage sombre."],
-[61,"Loutres d’Europe","otter",249,366,242,366,15,"Repère la longue queue effilée, dans le prolongement du corps. Le bassin est reconstitué."],
+[61,"Loutres d’Europe","otter",249,366,242,366,15,"Suis le sillage de la loutre et observe sa queue quand elle plonge. Le bassin est reconstitué."],
 [78,"Loutres cendrées","smallotter",268.5,372,263,371,16,"Cette espèce asiatique a un museau clair et de petites griffes. La forme du bassin est indicative."],
 [65,"Grand-duc d’Europe","owl",243,352,242,357,21,"Les deux aigrettes au sommet de la tête donnent au grand-duc sa silhouette caractéristique."],
 [67,"Chiens viverrins","dog",238,344,231,344,17,"Ce canidé porte un masque sombre, comme son voisin le raton laveur."],
@@ -89,7 +89,7 @@ function zooScene(){
  let b=shapeBatch(),edges=new Set()
  for(let j=0;j<115;j++){
   let x=80+rand()*224,z=-447+rand()*122
-  if(stops.some(p=>dist(p[3]-x,p[4]+z)<8||dist(p[5]-x,p[6]+z)<4)||nearby(x,z,2).length||blocked(x,z))continue
+  if(nearPool(x,z,1)||stops.some(p=>dist(p[3]-x,p[4]+z)<8||dist(p[5]-x,p[6]+z)<4)||nearby(x,z,2).length||blocked(x,z))continue
   zooRocks.push([x,z,.2]);let y=height(x,z),h=6+rand()*7
   b.rod(x,y-.4,z,x,y+.78*h,z,.13,0x574332)
   for(let k=0;k<8;k++)b.egg(x+rand()*3-1.5,y+h*.65+rand()*3,z+rand()*3-1.5,1.4,1.9,1.45,[0x3d632e,0x536d34,0x617c38,0x769243][k%4])
@@ -112,7 +112,7 @@ function zooScene(){
   let xs=poly.map(p=>p[0]),zs=poly.map(p=>p[1])
   for(let i=0;i<Math.min(230,(Math.max(...xs)-Math.min(...xs))*(Math.max(...zs)-Math.min(...zs))*.65);i++){
    let x=Math.min(...xs)+rand()*(Math.max(...xs)-Math.min(...xs)),z=Math.min(...zs)+rand()*(Math.max(...zs)-Math.min(...zs))
-   if(!isInPen(x,z,poly)||stops.some(p=>dist(x-p[3],z+p[4])<2.3))continue
+   if(nearPool(x,z)||!isInPen(x,z,poly)||stops.some(p=>dist(x-p[3],z+p[4])<2.3))continue
    let y=height(x,z)
    if(rand()<.14){
     let t=rand()*.45+.21
@@ -123,13 +123,13 @@ function zooScene(){
    }
   }
  }
- for(let [a,c,w,h] of [[201,357,3.5,2],[137,414,1.2,.85],[141,411,1.3,1],[205,354,2,1.45],[211,354,1.8,1],[252,370,1,.55],[291,397,1,.75]]){
+ for(let [a,c,w,h] of [[201,357,3.5,2],[137,414,1.2,.85],[141,411,1.3,1],[205,354,2,1.45],[211,354,1.8,1],[291,397,1,.75]]){
   for(let j=0;j<8;j++){
    let x=a+w*(rand()-.5)*2,z=-c+w*(rand()-.5)*2,y=height(x,z)
    zooRocks.push([x,z,w*.81]);b.egg(x,y,z,w*.7,h*(.45+rand()),w*.8,rand()>.5?0x928977:0x716d62,rand()-.5)
   }
  }
- for(let [x,z] of [[131,-411],[243,-343],[258,-340],[246,-367],[251,-365],[269,-368],[142,-372],[160,-380],[200,-400],[286,-402],[192,-359]]){
+ for(let [x,z] of [[131,-411],[243,-343],[258,-340],[269,-368],[142,-372],[160,-380],[200,-400],[286,-402],[192,-359]]){
   for(let i=0;i<=7;i++)zooRocks.push([x+i*.4,z-i/7,.23]);b.rod(x,height(x,z)+.14,z,x+2.8,height(x+2.8,z-1)+.18,z-1,.165,0x6a492c)
  }
  b.mesh(zroot)
@@ -141,6 +141,7 @@ function zooScene(){
  for(let [type,x,z,a,s] of [['lynx',142,416,1,.87],['deer',134,371,.5,.79],['deer',168,396,-.3,1],['alpaca',205,380,1.4,.92],['donkey',286,400,.5,.84],['ibex',212,347,1,.72],['reindeer',230,412,.6,.87],['goat',285,398,-1.9,.82],['ram',206,397,-1,.88],['boar',278,415,-.4,.58],['boar',278.8,414.8,-.4,.52],['fallow',254,391,-.5,.71],['sheep',188,334,1,.87],['sheep',191,333,2,.8],['raccoon',262,337,1.2,.94],['dog',240,345,2.1,.92],['otter',267,357,.7,1],['smallotter',270,372,2,.88],['hen',220,370,-.7,1],['hen',221,369.6,1.8,.87],['mallard',112,376,-1,1],['mallard',111,378,.5,1],['duck',236,372.45,1,.9],['rabbit',231.48,382,.7,.92],['rabbit',232.5,381.7,-.7,.78],['cavy',220.54,378.54,.1,.94],['cavy',220.21,379.46,1,.91]]){
   animal(type,x,-z,a,s,s<.8)
  }
+ buildPools()
 }
 function habitat(c,x,z){
  if(dist(x-205,z+369)>440)return
@@ -154,12 +155,13 @@ function habitat(c,x,z){
    c.fillStyle=i%2?'#414b2f22':'#f7d8791f';c.beginPath();c.arc(px+Math.sin(i*3.7)*30,pz+Math.cos(i*1.52)*30,1+(i%5),0,pi*2);c.fill()
   }c.restore()
  }
- for(let [x,z,w,d] of [[251,-368,3.6,2],[267,-359,4,1.85],[268,-374.5,2.4,1.32]]){
+ for(let {x,z,w,r:d} of otterPools){
   c.fillStyle='#46999a';c.lineWidth=.41;c.strokeStyle='#aaa189';c.beginPath();c.ellipse(x,z,w,d,.19,0,pi*2);c.stroke();c.fill()
  }
  c.restore()
 }
 function zooStop(i,close=true){
+ if(indoors)leaveRoom()
  zooActive=true;zClose=close;zooIndex=(i+stops.length)%stops.length
  let [id,n,type,x,c,a,b,f,tip]=stops[zooIndex],z=-c
  $('zlist').close();$('find').close();$('atlas').close();$('notice').hidden=true
@@ -168,7 +170,7 @@ function zooStop(i,close=true){
  const animal=zMotion[zooIndex]
  follow=close
  if(close){
-  focusDistance=animal.scale*(large(type)?4.85:flying(type)?1.64:type==='swan'?2.85:bird(type)?2.09:2.48)
+  focusDistance=animal.pool?animal.scale*3.45:animal.scale*(large(type)?4.85:flying(type)?1.64:type==='swan'?2.85:bird(type)?2.09:2.48)
   camera.fov=Math.min(102,2*Math.atan(Math.tan(.433)*Math.max(1,1.19/camera.aspect))*180/pi)
   followAnimal(true)
  }else{
@@ -185,6 +187,7 @@ function zooStop(i,close=true){
  $('zprogress').style.width=(zooIndex+1)*100/stops.length+'%'
 }
 function exitZoo(){
+ if(indoors)leaveRoom()
  if(!zooActive)return
  follow=false;U.closeCut.value=0;zooActive=false;document.body.classList.remove('zoo')
  camera.fov=61;camera.updateProjectionMatrix();altitude=walking?1.72:altitude;dirty=true
@@ -221,5 +224,6 @@ function zooUI(){
  stops.forEach((p,i)=>{
   let el=document.createElement('button');el.textContent=(i+1)+' · '+p[1];el.onclick=()=>zooStop(i);$('zitems').append(el);zButtons.push(el)
  })
+ connectRoom()
 }
 

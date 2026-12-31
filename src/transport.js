@@ -132,6 +132,7 @@ function transitModels(part,sign){
  // Continue the rails past the points at the eastern end.
  for(let k=0;k<6;k++){
   for(let u=-30;u<310;u+=5){
+   if(k===0&&u<60||k===1&&u>=50)continue
    const a=track(k,u),b=track(k,u+5)
    const angle=-Math.atan2(b.d-a.d,5),slope=Math.atan2(b.rise-a.rise,5)
    const len=dist(5,b.d-a.d),mid=(a.d+b.d)/2,h=(a.rise+b.rise)/2
@@ -140,7 +141,7 @@ function transitModels(part,sign){
     const f=(j+.5)/6
     block(u+5*f,-5.694+a.rise+(b.rise-a.rise)*f,a.d+(b.d-a.d)*f,.219,.121,2.42,0x71655c,0,slope,angle)
    }
-   for(let sign of [-1,1])block(u+2.5,-5.592+h,mid+sign*(k<2?.5:.717),len+.09,.139,.095,silver,0,slope,angle)
+   for(let sign of [-1,1])block(u+2.5,-5.592+h,mid+sign*(.717),len+.09,.139,.095,silver,0,slope,angle)
    for(let y of [.63,1.56])block(u+2.5,h+y,mid,len+.066,.023,.023,iron,0,slope,angle)
   }
  }

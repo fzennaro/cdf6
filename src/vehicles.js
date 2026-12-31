@@ -232,6 +232,7 @@ function railMove(dx,dz){
  onboard.d=clamp(onboard.d+dx*Math.sin(theta)+dz*Math.cos(theta),-limit,limit)
 }
 function transportCamera(){
+ if(driver)return cabCamera(driver)
  if(pilot)return pilotCamera()
  if(onboard?.outside){
   const {train}=onboard,{dir}=train.run,{sign,s,leg}=train.state
@@ -268,6 +269,7 @@ function transportCamera(){
  }
 }
 function clearTrip(){
+ clearCab()
  if(pilot){
   pilot=null
   for(const plane of aircraft)plane.root.visible=true
@@ -332,9 +334,10 @@ function advanceTraffic(now){
 
 
 function wireTraffic(){
- wirePilot()
+ wirePilot();wireCab()
  for(let i=0;i<2;i++)$('board'+i).onclick=()=>board(i)
  $('jMain').onclick=()=>{
+  if(driver)return cabInput('assist')
   if(pilot)return toggleCabin()
   if(onboard){
    const {train}=onboard
@@ -343,6 +346,7 @@ function wireTraffic(){
   }else watch(watchPlane<0?0:watchPlane,14)
  }
  $('jSecond').onclick=()=>{
+  if(driver)return cabInput('rate')
   if(pilot)return startPilot(watchPlane)
   if(onboard){
    const {car,train}=onboard
@@ -356,6 +360,7 @@ function wireTraffic(){
   }else watch(watchPlane<0?1:watchPlane,touchdown-9)
  }
  $('jThird').onclick=()=>{
+  if(driver)return leaveTrain()
   if(pilot)return startPilot(1-watchPlane)
   if(onboard){
    const {train}=onboard
@@ -381,7 +386,9 @@ function trafficUi(){
  $('jExit').hidden=!onboard&&watchPlane<0
  $('jPilot').hidden=!!onboard||!!pilot
  $('jMain').classList.toggle('cta',!!onboard&&onboard.train.state.open||!!pilot)
- $('jMain').disabled=false
+ $('jMain').disabled=false;$('jThird').disabled=false
+ $('jDrive').hidden=!onboard||!!driver||!onboard.train.state.open
+ if(driver)return cabUi(set)
  if(pilot)return pilotHud(set)
  if(platform){
   set('jTitle',(halt?.name||'La Chaux-de-Fonds')+'  ·  Départs')

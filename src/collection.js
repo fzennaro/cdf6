@@ -71,6 +71,13 @@ const detailV=`
   v+=pivot;
   v.z+=pose.z*influence.z+motion.w*sin(position.x*5.+motion.x)*.047;
   v.y+=.069*influence.z*motion.x;
+  if(motion.w>1.5){
+   float f=smoothstep(.31,.74,-position.x);
+   float h=max(.0,position.y-.32)*f;
+   v.x-=h*.86;
+   v.y-=h*1.13+.067*f;
+   v.z+=sin(position.x*8.+motion.x)*f*.088;
+  }
   st=uv;p=(modelMatrix*vec4(v,1.)).xyz;N=mat3(modelMatrix)*n;
   gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
  }`

@@ -152,7 +152,7 @@ function makePlatforms(){
  }
 }
 function regionalCars(train,dt){
- const {cars,run}=train,state=train.state=advanceRun(run,dt)
+ const {cars,run}=train,state=train.state=train.driver?advanceDriver(train.driver,dt):advanceRun(run,dt)
  const {leg,s,sign,door}=state
  if(train.headsign!==state.destination){
   train.headsign=state.destination

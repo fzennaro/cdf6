@@ -4,11 +4,13 @@ window.verifyHabitat = () => {
  let state=30107
  const random=()=>((state=state*16807%2147483647)/2147483647)
  const herd=zMotion.map(a=>({...a,goal:null,travel:0}))
+ for(const a of herd)if(a.pool)swimOtter(a,0,0,true)
  let count=0
  for(let step=0;step<2400;step++){
   for(let a of herd){
    const x=a.x,z=a.z
-   roam(a,.05,herd,random)
+   if(a.pool)swimOtter(a,(step+1)*.05,.05,true)
+   else roam(a,.05,herd,random)
    if(!a.area.valid(x,z,a.x,a.z,a.radius))throw Error(a.type+' hors du secteur '+a.id)
    if(herd.some(b=>b!==a&&b.area===a.area&&Math.hypot(a.x-b.x,a.z-b.z)<a.radius+b.radius))throw Error('Collision '+a.type)
    count++
@@ -57,4 +59,11 @@ window.railQA={
  go(t){const r=onboard.train.run;r.t=t;positionTrains();dirty=true},
  flight(index){startPilot(index);keys.z=true;keys.ArrowUp=true;flyManual(14);keys={};dirty=true;return {...pilot}},
  info(){return [X,eye,Z,watchPlane,onboard?.train.state.here,pilot?.agl]}
+}
+window.cabQA={
+ move(t){advanceDriver(driver,t);positionTrains();dirty=true},
+ state(){return [driver.travel,driver.speed,driver.current.v,driver.pending,driver.urgent,driver.lever]},
+ zoo(i){zooStop(i)},
+ otters(){return zMotion.filter(a=>a.type.includes('otter')).map(a=>[a.id,a.x,a.z,a.radius,a.rig,a.area.x0,a.area.x1,a.area.z0,a.area.z1])},
+ pools(){return [[251,-368],[267,-359],[268,-374.5]].map(([x,z])=>[height(x,z),height(x-3,z),height(x+3,z),height(x,z+2),height(x,z-2)])}
 }

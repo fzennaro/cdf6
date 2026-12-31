@@ -178,14 +178,14 @@ function poseAnimal(a,time,dt){
 }
 function followAnimal(initial=false){
  const a=zMotion[zooIndex],p=a.group.position
- let goal=a.angle-(a.fly?.26:a.type==='lynx'?-.814:a.type==='grouse'?-1.53:.964)
+ let goal=a.pool?1.08:a.angle-(a.fly?.26:a.type==='lynx'?-.814:a.type==='grouse'?-1.53:.964)
  if(initial)orbit=goal
  else orbit+=.049*Math.atan2(Math.sin(goal-orbit),Math.cos(goal-orbit))
  let dx=Math.cos(orbit),dz=-Math.sin(orbit)
  let radius=focusDistance
  X=p.x+dx*radius;Z=p.z+dz*radius
- const y=p.y+Math.max(a.rig[0],a.rig[2]*(a.type==='boar'?.69:.81))*a.scale
- eye=Math.max(height(X,Z)+.58,y+.255*radius)
+ const y=a.pool?a.pool.y-.035:p.y+Math.max(a.rig[0],a.rig[2]*(a.type==='boar'?.69:.81))*a.scale
+ eye=Math.max(height(X,Z)+.58,y+(a.pool?.41:.255)*radius)
  altitude=eye-height(X,Z)
  yaw=Math.atan2(p.x-X,Z-p.z);pitch=Math.atan2(y-eye,radius)-camera.fov*pi/180*.058
 }
@@ -204,6 +204,7 @@ function animateZoo(t){
   if(a.fur&&(!zooActive||!zClose||a!==zMotion[zooIndex])){
    a.group.remove(a.fur);a.fur.geometry.dispose();a.fur=null
   }
+  if(a.pool){swimOtter(a,t*.001,dt);continue}
   roam(a,dt,zMotion,rand)
   poseAnimal(a,t*.001,dt)
  }

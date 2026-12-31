@@ -38,9 +38,7 @@ dialog{width:min(448px,95vw);padding:18px 18px 14px;max-height:88dvh;overflow:au
 #homeAir{display:none}
 .piloting #homeAir:not([hidden]){display:block;position:fixed;top:89px;left:50%;transform:translateX(-50%);z-index:5;padding:7px 14px;border-radius:12px;font-size:13px;color:#f0fbff;background:#102536ce;white-space:nowrap}
 #instruments,#pilotKeys,#windshield,.piloting .vertical,.piloting #stick,.piloting .mapbox,.piloting .right{display:none!important}
-.cockpit #windshield{display:block!important;pointer-events:none;position:fixed;inset:0;z-index:0;background:linear-gradient(106deg,transparent 11%,#435058 11.2%,#192129 11.6%,#273039 13%,transparent 13.2%),linear-gradient(-106deg,transparent 11%,#445058 11.2%,#192129 11.6%,#273039 13%,transparent 13.2%)}
-#windshield:after{content:'';position:absolute;bottom:-80px;left:-3%;width:106%;height:calc(22vh + 80px);border-radius:50% 50% 0 0 / 38% 38% 0 0;background:linear-gradient(#45515c,#202933 9%,#101920 20%,#192832);box-shadow:0 -4px 0 #121b21}
-.piloting #instruments,.piloting #pilotKeys{display:flex!important;align-items:center;position:fixed;left:50%;transform:translateX(-50%);z-index:6}
+.piloting:not(.cockpit) #instruments,.piloting #pilotKeys{display:flex!important;align-items:center;position:fixed;left:50%;transform:translateX(-50%);z-index:6}
 #instruments{gap:clamp(6px,2vw,26px);bottom:120px;padding:9px 20px;pointer-events:none;background:#101e29ed;border:2px solid #52616a;box-shadow:0 3px 8px #0004;border-radius:17px}
 #instruments span{font-size:10px;letter-spacing:1px;color:#afc6d0;text-align:center}
 #instruments b{display:block;color:#affce2;font:600 17px Consolas,monospace;white-space:nowrap;margin-top:4px}
@@ -56,9 +54,49 @@ dialog{width:min(448px,95vw);padding:18px 18px 14px;max-height:88dvh;overflow:au
 @media(max-width:1080px){#pilotKeys{bottom:218px}#pilotKeys button{padding:0 5px}}
 @media(max-width:620px){#pilotKeys kbd{display:none}#pilotKeys button{font-size:14px}#instruments{padding:6px 8px;bottom:116px}#instruments b{font-size:13px}#pilotKeys{bottom:194px}#pilotKeys div{padding:3px}.traffic #jActions button{padding:0 4px;font-size:11px}}
 @media(max-height:550px){#instruments{bottom:102px;padding:2px 14px}#horizon{width:44px;height:44px}#pilotKeys{bottom:156px}.piloting #journey{bottom:4px;padding:6px}}
+#desk,#panelView,.driving .mapbox,.driving .vertical,.driving .right,.driving #touch,.cockpit #touch,.driving .modes,.cockpit .modes{display:none}
+#panelView{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.driving #panelView,.cockpit #panelView,.driving #desk{display:block!important}
+:is(.driving,.cockpit) #journey{top:12px;bottom:auto;padding:7px 12px;width:min(438px,95vw)}
+:is(.driving,.cockpit) #jActions{margin-top:4px}
+:is(.driving,.cockpit) #jActions button{height:30px}
+:is(.driving,.cockpit) .topo{display:none}
+.cockpit #homeAir:not([hidden]){top:94px}
+.cockpit #pilotKeys{bottom:8px}
+#desk{position:fixed;inset:auto 0 0;height:var(--bench);z-index:4;pointer-events:none}
+#railPrompt{position:absolute;top:0;left:50%;transform:translate(-50%,-118%);background:#0d1b23ed;color:#d1fff2;font-size:14px;font-weight:600;white-space:nowrap;padding:7px 15px;border-radius:6px;border-bottom:2px solid #80dbc6}
+#railPrompt.alarm{background:#721c12;color:#ffe7a3;border-color:#ffad63}
+#handleRow,#switches{display:flex;position:absolute;justify-content:center;align-items:center;gap:6px;pointer-events:auto}
+#switches{bottom:8px;left:50%;transform:translateX(-50%)}
+#desk button{color:#f5f7f7;font-size:13px;height:34px;min-width:74px;padding:0 11px;white-space:nowrap;border-radius:6px;background:linear-gradient(#53616b,#28343b);box-shadow:0 2px 1px #000,inset 0 1px 1px #bfcccf66;border:2px solid #111b21}
+#desk button:active{transform:translateY(2px)}
+#desk button:disabled,#journey button:disabled{opacity:.53}
+#desk button.alert{color:#21180c;background:#ffbb44}
+#desk [data-drive="space"]{background:linear-gradient(#e34232,#8d1c10)}
+#handleRow{right:2%;bottom:8px;width:23%;gap:3px}
+#handleRow button{font-size:12px;min-width:0;padding:0 5px}
+#handle{min-width:40px;width:100%;accent-color:#8eeccc;cursor:grab}
+@media(max-width:1190px){#switches{left:3%;transform:none}#handleRow{width:32%}}
+@media(max-width:910px){:is(.driving,.cockpit) .brand,:is(.driving,.cockpit) .tools{display:none}#switches{left:50%;transform:translateX(-50%);gap:2px}#desk button{font-size:11px;padding:0 5px;min-width:0;height:30px}#handleRow{bottom:42px;width:min(440px,98vw);right:50%;transform:translateX(50%)}}
+@media(max-width:520px){#railPrompt{font-size:11px;max-width:98vw;white-space:normal;text-align:center;width:max-content}#desk button{font-size:10px;padding:0 3px}#switches{gap:1px}#desk [data-drive="lamp"]{display:none}}
+@media(max-height:510px){:is(.driving,.cockpit) #journey{top:3px;padding:3px 8px}:is(.driving,.cockpit) #jActions button{height:24px}#railPrompt{font-size:11px;padding:3px 7px}.cockpit #homeAir{visibility:hidden}}
+#vPanel,#vGuide{display:none}
+.vivarium #vPanel,.vivarium #vGuide{display:block;position:fixed;left:50%;transform:translateX(-50%);z-index:6}
+.vivarium #vPanel{bottom:20px;width:min(490px,96vw);padding:14px 16px}
+#vNumber{color:#afe4c1;font-size:12px;font-weight:600}
+#vName{margin:5px 0;font-size:19px}
+#vCaption{margin-bottom:9px;line-height:1.42;color:#dfedeb}
+#vLink{position:absolute;right:12px;top:12px;font-size:12px;color:#acf4d0}
+#vGuide{background:#0a1d17dd;top:16px;padding:10px 18px;border-radius:18px;color:#e9fff1;white-space:nowrap}
+#vPanel button,#vVisit,#vDoor{background:#205d50;color:white;border-radius:9px}
+#vPanel button{flex:auto}
+#vVisit{margin-bottom:12px}
+.vivarium :is(#zcard,#labels,.bar,.mapbox,.topo,.hint,#notice,.brand,.right){display:none!important}
+#zcard .row{gap:4px}#zcard .row button{padding:0 8px}
+@media(max-width:620px){#vGuide{font-size:10px;padding:7px}#vPanel button,#zcard .row button{padding:0 4px;font-size:11px}#vLink{display:none}.vivarium #stick{bottom:208px}}
 </style>
 <body>
-<canvas id="world"></canvas><div id="windshield"></div><div id="veil"></div><div id="labels"></div>
+<canvas id="world"></canvas><canvas id="panelView"></canvas><div id="veil"></div><div id="labels"></div>
 <div class="bar glass brand"><span class="cross"></span><div><b>La Chaux-de-Fonds</b><div class="small">Neuchâtel · Suisse</div></div></div>
 <div class="bar glass modes"><button id="fly" data-i="fly" class="sel">Survol</button><button id="walk" data-i="walk">À pied</button></div>
 <div class="bar glass tools"><button id="search" data-i="search" title="Rechercher un lieu ou une adresse"><span class="words">Rechercher</span></button><button class="sq" id="tags" data-i="pin" title="Afficher ou masquer les repères"></button><button class="sq" id="help" data-i="help" title="Aide et sources"></button><button class="sq" id="full" data-i="full" title="Plein écran"></button></div>
@@ -66,17 +104,27 @@ dialog{width:min(448px,95vw);padding:18px 18px 14px;max-height:88dvh;overflow:au
 <div id="touch"><div id="stick" class="glass"></div></div>
 <div class="bar vertical glass"><button class="sq" id="streetview" title="Voir la rue sur Google Street View (en ligne)" data-i="photo" hidden></button><button class="sq" id="home" title="Retour à la vue initiale" data-i="home"></button><button id="up" class="sq" data-i="plus" title="Descendre ou avancer"></button><button id="down" class="sq" data-i="minus" title="Monter ou reculer"></button></div>
 <div class="bar glass right"><button id="zoo" data-i="paw">MUZOO</button><button id="map" data-i="map">Plan</button><button id="guide" class="sel" data-i="pin">Lieux</button></div>
-<section id="zcard" class="glass"><div id="zcount"></div><button class="sq" id="zexit" title="Quitter la visite et rester sur l’allée" data-i="closeZoo"></button><button id="zname"></button><div id="ztip"></div><div class="row"><button id="zprev" title="Étape précédente" class="sq" data-i="previous"></button><button id="zall" data-i="map">Parc</button><button id="zzoom"></button><button id="znext" class="sel">Suivant ›</button></div><div id="zprogress"></div></section>
-<dialog id="zlist"><header><h2>MUZOO · Bois du Petit-Château</h2><button class="sq" title="Fermer" data-i="close"></button></header><div id="zcolumns"><canvas id="zplan" width="1200" height="735"></canvas><div id="zitems"></div></div>
+<div id="vPanel" class="glass">
+ <div id="vNumber"></div><a id="vLink" target="_blank" rel="noopener">Fiche MUZOO ↗</a>
+ <h2 id="vName"></h2><div id="vCaption"></div>
+ <div class="row"><button id="vBack" aria-label="Terrarium précédent">←</button><button id="vClose"></button><button id="vNext">Suivant →</button><button id="vReturn">Retour au parc</button></div>
+ </div><div id="vGuide">Salle reconstituée   ·   Flèches pour marcher   ·   Souris pour regarder</div>
+<section id="zcard" class="glass"><div id="zcount"></div><button class="sq" id="zexit" title="Quitter la visite et rester sur l’allée" data-i="closeZoo"></button><button id="zname"></button><div id="ztip"></div><div class="row"><button id="zprev" title="Étape précédente" class="sq" data-i="previous"></button><button id="vDoor">Vivarium</button><button id="zall" data-i="map">Parc</button><button id="zzoom"></button><button id="znext" class="sel">Suivant ›</button></div><div id="zprogress"></div></section>
+<dialog id="zlist"><header><h2>MUZOO · Bois du Petit-Château</h2><button class="sq" title="Fermer" data-i="close"></button></header><button id="vVisit">Entrer dans le vivarium →</button><div id="zcolumns"><canvas id="zplan" width="1200" height="735"></canvas><div id="zitems"></div></div>
 <p class="sub">Choisis un numéro ou une espèce. Le gros plan place une caméra virtuelle dans l’habitat. « Depuis l’allée » te ramène côté visiteurs. En cliquant sur le nom de l’animal, tu réactives le suivi automatique. Déplace la souris en maintenant le clic pour reprendre le contrôle de la caméra.</p>
-<p class="sub">Visite extérieure reconstituée à partir du <a target="_blank" href="https://muzoo.ch/wp-content/uploads/2023/09/MUZOO_Plan_zoo2023.pdf">plan de MUZOO de 2023</a>, du <a target="_blank" href="https://muzoo.ch/animals/">répertoire des espèces</a> et des tracés © contributeurs OpenStreetMap. Les clôtures suivent les tracés disponibles. Bassins, hauteurs, végétation, aménagements et animaux sont illustratifs. Les effectifs et les positions ne sont pas ceux d’un relevé en temps réel. Le musée et le vivarium ne sont pas visitables à l’intérieur.</p></dialog>
+<p class="sub">Parc et vivarium reconstitués à partir du <a target="_blank" href="https://muzoo.ch/wp-content/uploads/2023/09/MUZOO_Plan_zoo2023.pdf">plan de MUZOO de 2023</a>, du <a target="_blank" href="https://muzoo.ch/animals/">répertoire des espèces</a> et des tracés © contributeurs OpenStreetMap. Les clôtures suivent les tracés disponibles. Bassins, hauteurs, végétation, aménagements et animaux sont illustratifs. Les effectifs et les positions ne sont pas ceux d’un relevé en temps réel. Le musée et le vivarium ne sont pas visitables à l’intérieur.</p></dialog>
 <div id="homeAir" hidden></div>
 <div id="instruments"><span>GAZ<b id="powerAir"></b></span><span>VITESSE<b id="speedAir"></b></span><div id="horizon"><div id="attitude"></div></div><span>SOL<b id="heightAir"></b></span><span>CAP<b id="compassAir"></b></span></div>
 <div id="pilotKeys"><div class="glass"><button data-control="z">Gaz + <kbd>Z/W</kbd></button><button data-control="s">Gaz − <kbd>S</kbd></button><button data-control="b">Frein <kbd>B</kbd></button></div><div class="glass"><button data-control="ArrowLeft">←</button><button data-control="ArrowUp">↑ Monter</button><button data-control="ArrowDown">↓ Baisser</button><button data-control="ArrowRight">→</button></div></div>
+<div id="desk">
+ <div id="railPrompt"></div>
+ <div id="handleRow"><button data-drive="down">↓ Frein</button><input id="handle" type="range" min="-7" max="5" step="1" value="0" aria-label="Manipulateur de traction et de freinage"><button data-drive="up">Traction ↑</button></div>
+ <div id="switches"><button data-drive="direction" id="dirKey"></button><button data-drive="doors" id="doorKey"></button><button data-drive="neutral">N · Zéro</button><button data-drive="lamp">F · Feux</button><button id="ackKey" data-drive="ack">A · Acquitter</button><button data-drive="space">Urgence</button></div>
+</div>
 <section id="journey" class="glass" hidden aria-label="Transports">
  <div id="jHeader"><span id="jTitle"></span><button id="jExit" title="Revenir au quai ou à l’aéroport" aria-label="Quitter le suivi">×</button></div>
  <div id="jBoard"><button id="board0"><b id="destination0"></b><span id="time0"></span><strong id="button0"></strong></button><button id="board1"><b id="destination1"></b><span id="time1"></span><strong id="button1"></strong></button></div>
- <div id="jActions"><button id="jMain"></button><button id="jSecond"></button><button id="jThird"></button><button class="cta" id="jPilot">Piloter</button></div>
+ <div id="jActions"><button id="jMain"></button><button id="jSecond"></button><button id="jThird"></button><button class="cta" id="jDrive">Conduire</button><button class="cta" id="jPilot">Piloter</button></div>
 </section>
 <button id="transit" hidden></button><div class="glass hint" id="hint"></div><div class="glass" id="notice" hidden></div>
 <div class="topo">© <a href="https://www.swisstopo.admin.ch/" target="_blank">swisstopo</a> &nbsp;·&nbsp; © <a href="https://www.openstreetmap.org/copyright" target="_blank">contributeurs OpenStreetMap</a></div>
@@ -88,7 +136,8 @@ dialog{width:min(448px,95vw);padding:18px 18px 14px;max-height:88dvh;overflow:au
 <p>À pied, le bouton appareil photo ouvre Google Street View en ligne à proximité du point observé, dans la direction du regard. La couverture et la date des images varient selon les rues.</p>
 <h3>À propos de la maquette</h3>
 <p>Les volumes et les toitures proviennent de swissBUILDINGS3D 3.0 (secteur levé en 2023). Sept photos sont projetées sur Espacité, la gare et les immeubles des numéros 45, 47 et 55 de la rue Numa-Droz. Des motifs de ces façades sont réutilisés ailleurs. Au-delà de la ville, les volumes sont simplifiés à partir des empreintes OpenStreetMap. La végétation et les tracés au sol sont reconstitués. Les ponts, les tunnels et les entrées peuvent être imprécis. La visite ne tient pas compte des droits de passage.</p>
-<p><b>Gare CFF</b> · Traverse le hall, continue tout droit et tourne à gauche au fond du passage pour monter sur le quai des voies 1 et 2. Le bouton au-dessus de la vue permet aussi de rejoindre le quai. Le hall et les escaliers sont reconstitués. Choisis Monter quand les portes sont ouvertes. Les flèches permettent de se déplacer dans la voiture. Les trains parcourent les lignes du Locle et de Neuchâtel. Choisis Temps ×1 pour accélérer ou Arrêt suivant pour avancer directement au prochain quai. Vue fenêtre donne ensuite accès à Vue extérieure. Fais glisser la souris pour tourner autour du train. Descends à quai ou reste à bord pour le retour.</p>
+<p><b>Vivarium</b> · Entre depuis MUZOO ou depuis Lieux. Les flèches permettent de marcher. Fais glisser la souris pour regarder autour de toi, puis utilise Espace pour passer en gros plan. La salle et les animaux sont des interprétations 3D inspirées du <a href="https://muzoo.ch/decouvrir/musee/vivarium/" target="_blank" rel="noopener">vivarium de MUZOO</a>.</p>
+<p><b>Gare CFF</b> · Traverse le hall, continue tout droit et tourne à gauche au fond du passage pour monter sur le quai des voies 1 et 2. Le bouton au-dessus de la vue permet aussi de rejoindre le quai. Le hall et les escaliers sont reconstitués. Choisis Monter quand les portes sont ouvertes. Les flèches permettent de se déplacer dans la voiture. À quai, choisis Monter puis Conduire. M sélectionne la marche avant, P ferme les portes. Les flèches ↑ et ↓ déplacent le manipulateur, N le ramène au neutre. Acquitte les avertissements avec A. Espace déclenche le freinage d’urgence. A réarme le système après l’arrêt. Les vitesses marquées OSM sont issues de la carte et les autres sont estimées. Les feux et les commandes sont une simulation ludique. Les trains parcourent les lignes du Locle et de Neuchâtel. Choisis Temps ×1 pour accélérer ou Arrêt suivant pour avancer directement au prochain quai. Vue fenêtre donne ensuite accès à Vue extérieure. Fais glisser la souris pour tourner autour du train. Descends à quai ou reste à bord pour le retour.</p>
 <p><b>Les Éplatures</b> · Choisis Piloter pour embarquer. Maintiens Z ou W pour mettre les gaz, puis ↑ pour décoller. ← et → pour tourner, ↓ pour descendre, S pour réduire les gaz et B pour freiner. V change de vue. Le bouton Jet ou Monomoteur change d’appareil et te replace en début de piste. Échap termine le vol. Les horaires et la physique sont simulés.</p>
 <p><b>MUZOO</b> · Treize modèles 3D texturés complètent les animaux dessinés pour la visite. Les effectifs et les animations sont simulés.</p>
 <details><summary>Photographies et modèles 3D · Crédits</summary><p class="sub">Photographies redimensionnées et projetées sur le bâti. Les adaptations conservent la licence de chaque cliché. Maillages issus de Sketchfab via Objaverse, simplifiés, repositionnés, texturés et animés pour cette visite. Les poses, les espèces apparentées utilisées pour certaines variantes et les aménagements sont illustratifs.</p><div class="sub" id="media" style="overflow-wrap:anywhere;line-height:1.7"></div></details><p class="sub">© swisstopo · swissALTI3D, SWISSIMAGE, swissBOUNDARIES3D et Répertoire officiel des adresses de bâtiments. Géométries et photos de dates différentes. Repères, arbres et voies adaptés des données © contributeurs OpenStreetMap, sous licence ODbL. Le contour communal figure en blanc sur le plan. Hors de ce périmètre, la couverture est partielle.</p></dialog>
