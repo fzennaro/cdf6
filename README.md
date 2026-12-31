@@ -17,9 +17,11 @@ Promenade en français dans la ville et visite de MUZOO. Le relief et les volume
 
 Les loutres d’Europe et les loutres cendrées nagent aux étapes 18 et 19. Leurs sillages suivent la nage et leurs corps passent sous la surface pendant les plongées.
 
-**Vivarium** ouvre une galerie 3D avec quatre terrariums. Se déplacer avec les flèches, ZQSD ou WASD et regarder autour de soi avec la souris. **Gros plan** ou **Espace** permet de passer de l’allée au détail de l’animal. En gros plan, glisser la souris ou utiliser les flèches pour tourner autour de l’animal. La molette ajuste le zoom. **Retour au parc** ou **Échap** ferme la galerie. La recherche accepte également le nom des espèces.
+**Vivarium** ouvre une galerie 3D avec quatre terrariums. Se déplacer avec les flèches, ZQSD ou WASD et regarder autour de soi avec la souris. **Gros plan** ou **Espace** permet de passer de l’allée au détail de l’animal. En gros plan, la caméra suit automatiquement l’animal. Glisser la souris ou utiliser les flèches pour tourner autour de lui. La molette ajuste le zoom. **Retour au parc** ou **Échap** ferme la galerie. La recherche accepte également le nom des espèces.
 
 ![Les bassins des loutres](docs/bassins.jpg)
+
+Les quatre animaux se déplacent pendant la visite. Le caméléon suit les branches et choisit un chemin à la fourche. Le python se love, se déroule et rampe sur la mousse. Le gecko grimpe sur la paroi et le phyllobate se déplace par bonds. Les parcours du caméléon et du python sont guidés par la géométrie de leur terrarium. Les allures et pauses varient et les deux autres animaux choisissent leurs destinations dans une zone délimitée.
 
 ![Caméléon dans le vivarium](docs/vivarium.jpg)
 
@@ -105,6 +107,7 @@ Le fichier autonome est produit dans `dist/La-Chaux-de-Fonds-3D.html`. La versio
 | `src/flying.js` et `src/pilot.js` | Commandes et physique de vol |
 | `src/bodywork.js` | Profils de cabines, fuselages et ailes |
 | `src/vehicles.js` | Rames, portes, animations, caméras et commandes |
+| `src/terrariumMotion.js` et `src/indoorAnimals.js` | Trajectoires, appuis, animation des maillages et suivi des quatre animaux |
 | `src/museum.js` | Exposition, escalier et circulation entre les deux niveaux |
 | `src/collection.js` | Chargement des modèles 3D, textures, animation et crédits |
 | `src/zoo.js` | Parc, clôtures, plan et étapes |

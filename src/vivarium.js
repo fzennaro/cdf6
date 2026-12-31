@@ -14,7 +14,7 @@ const roomStop=['Vivarium · MUZOO',316.1,-373.9,'Vivarium']
 const orbitFocus=new T.Vector3()
 let orbitDistance=1
 function indoorHint(){
- $('vGuide').textContent=macro?'Gros plan   ·   Glisse pour tourner   ·   Molette pour zoomer':
+ $('vGuide').textContent=macro?'Suivi automatique   ·   Glisse pour tourner   ·   Molette pour zoomer':
   'Salle reconstituée   ·   Flèches pour marcher   ·   Souris pour regarder'
 }
 function showExhibit(i,zoom){
@@ -28,10 +28,9 @@ function showExhibit(i,zoom){
  cam.position.set(caseNo*3,zoom?[1.82,2.12,1.77,1.82][caseNo]:1.58,zoom?[.97,1.16,.45,1.08][caseNo]:3.35)
  cam.fov=zoom?43:57
  if(zoom){
-  orbitDistance=[.93,1.26,.46,1.09][caseNo]
-  orbitFocus.set(caseNo*3,[1.68,1.57,1.59,1.76][caseNo],[.06,.04,.04,-.01][caseNo])
+  orbitDistance=[1.095,1.32,.54,1.02][caseNo]
  }
- cam.rotation.set(zoom?[-.158,-.497,-.448,-.116][caseNo]:-.049,0,0,'YXZ')
+ cam.rotation.set(zoom?[-.17,-.649,-.46,-.022][caseNo]:-.049,0,0,'YXZ')
 }
 function enterBuilding(isMuseum){
  $('zlist').close();$('find').close();$('atlas').close()
@@ -70,14 +69,21 @@ function leaveRoom(){
 function roomFrame(now){
  const dt=Math.min(.07,(now-lastTime)*.001);lastTime=now;lastTraffic=now
  const cam=gallery.camera
+ gallery.animate(now*.001,dt)
  const f=+(!!(keys.z||keys.w||keys.ArrowUp))-Number(!!(keys.s||keys.ArrowDown))-joyY
  const side=Number(!!keys.d)-Number(!!(keys.q||keys.a))+joyX
  const turn=Number(!!keys.ArrowRight)-Number(!!keys.ArrowLeft)
  if(macro){
-  cam.rotation.y=clamp(cam.rotation.y+(turn+side)*dt*1.15,-.98,.98)
-  cam.rotation.x=clamp(cam.rotation.x-f*dt*.72,caseNo===1?-.83:-.92,caseNo===1||caseNo===2?-.1:.19)
+  orbitFocus.copy(gallery.focus(caseNo));orbitFocus.x+=caseNo*3
+  const x=orbitFocus.x-caseNo*3
+  const yawBound=d=>Math.asin(clamp(d/orbitDistance,0,.83))
+  cam.rotation.y=clamp(cam.rotation.y+(turn+side)*dt*1.15,-yawBound(1.3+x),yawBound(1.3-x))
+  const maxRise=Math.asin(clamp((2.54-orbitFocus.y)/orbitDistance,.06,.8))
+  cam.rotation.x=clamp(cam.rotation.x-f*dt*.72,-maxRise,caseNo===1||caseNo===2?-.145:.18)
   cam.position.set(0,0,orbitDistance).applyQuaternion(cam.quaternion).add(orbitFocus)
+  cam.setViewOffset(1,1,0,caseNo===0?.078:.052,1,1)
  }else{
+  if(cam.view?.enabled)cam.clearViewOffset()
   cam.rotation.y-=turn*dt*1.49
   const a=-cam.rotation.y
   if(inMuseum){
@@ -93,7 +99,7 @@ function roomFrame(now){
    }
   }
  }
- cam.aspect=camera.aspect;cam.zoom=Math.min(1,cam.aspect/.99);cam.updateProjectionMatrix();gallery.animate(now*.001)
+ cam.aspect=camera.aspect;cam.zoom=Math.min(1,cam.aspect/.99);cam.updateProjectionMatrix()
  renderer.render(gallery.scene,cam)
 }
 function connectRoom(){

@@ -56,7 +56,7 @@ Les décors des terrariums sont créés pour le projet. Références de MUZOO po
 
 ### Modèles du vivarium et de l’exposition
 
-Les modèles de `data/indoor` ont été obtenus via Objaverse et sont distribués sous [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Les maillages sont convertis, redimensionnés et compressés. Les textures ont été rééchantillonnées et regroupées. Couleurs adaptées pour le serpent et le caméléon. Le support du phyllobate a été découpé et son maillage allégé. Les animations respiratoires sont ajoutées dans la visite.
+Les modèles de `data/indoor` ont été obtenus via Objaverse et sont distribués sous [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Les maillages sont convertis, redimensionnés et compressés. Les textures ont été rééchantillonnées et regroupées. Couleurs adaptées pour le serpent et le caméléon. Le support du phyllobate a été découpé et son maillage allégé. Le caméléon et le gecko ont été détachés de leurs supports. Les appuis du gecko ont été complétés et le python a été redressé pour animer le corps le long de sa trajectoire. Les déplacements, les appuis et les mouvements respiratoires sont simulés.
 
 | Modèle original | Auteur sur Sketchfab |
 | --- | --- |

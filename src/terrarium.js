@@ -1,9 +1,11 @@
 import * as T from 'three'
+import {canopy} from './terrariumMotion.js'
+import {animateSpecimen} from './indoorAnimals.js'
 export const exhibits=[
- ['Caméléon de Parson','Calumma parsonii','cameleon-de-parson','Ses yeux peuvent regarder dans deux directions différentes.'],
- ['Python vert','Morelia viridis','python-vert','Observe les écailles et la tête triangulaire du serpent.'],
- ['Phyllobate terrible','Phyllobates terribilis','phyllobate-terrible','La couleur vive de cette petite grenouille avertit les prédateurs.'],
- ['Gecko géant de Madagascar','Phelsuma madagascariensis','gecko-geant-de-madagascar','Observe ses doigts élargis et la ligne rouge qui traverse son œil.']
+ ['Caméléon de Parson','Calumma parsonii','cameleon-de-parson','Observe ses pattes qui agrippent les branches à tour de rôle.'],
+ ['Python vert','Morelia viridis','python-vert','Suis les ondulations de sa tête à sa queue lorsqu’il se déroule.'],
+ ['Phyllobate terrible','Phyllobates terribilis','phyllobate-terrible','Regarde ses pattes arrière se replier à chaque réception.'],
+ ['Gecko géant de Madagascar','Phelsuma madagascariensis','gecko-geant-de-madagascar','Ses doigts élargis lui permettent de grimper sur l’écorce.']
 ]
 const pi=Math.PI,V=T.Vector3
 export function makeVivarium(animal){
@@ -82,6 +84,24 @@ export function makeVivarium(animal){
  ink.putImageData(pixels,0,0)
  const map=new T.CanvasTexture(grain)
  map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(3,2)
+ // Generate a ridged bark texture for the climbing surfaces.
+ const barkCanvas=document.createElement('canvas')
+ barkCanvas.width=barkCanvas.height=512
+ const pen=barkCanvas.getContext('2d')
+ pen.fillStyle='#573c2a';pen.fillRect(0,0,512,512)
+ for(let k=0;k<4400;k++){
+  const x=random()*512,y=random()*700-188,len=random()**2*200
+  pen.lineWidth=.5+random()*4
+  pen.strokeStyle=['#e6b27831','#32170965','#1a130937','#e4be8924'][k%4]
+  pen.beginPath();pen.moveTo(x,y)
+  for(let j=1;j<9;j++)pen.lineTo(x+Math.sin(j*.53+5*x)*4+random()*3,y+j*len/8)
+  pen.stroke()
+ }
+ function bark(rx,ry){
+  const t=new T.CanvasTexture(barkCanvas);t.colorSpace=T.SRGBColorSpace
+  t.wrapS=t.wrapT=T.MirroredRepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=4
+  return new T.MeshStandardMaterial({map:t,bumpMap:t,bumpScale:.008,roughness:.91})
+ }
  const animated=[]
  function plaque(o,i){
   const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=166
@@ -117,52 +137,60 @@ export function makeVivarium(animal){
   for(let j=0;j<35;j++){
    const x=(random()-.5)*2.6,y=j<18?.89:1+random()*1.35,z=j<18?random()*1.16-.74:-.62
    for(let k=0;k<10;k++){
-    const size=.14+random()*.48
+    const size=.14+random()*(j<18?.245:.34)
     const f=part(leaf,x,y,z,[0x275526,0x7d9b31,0x407441,0x376125,0x244427,0x558637][(k+j)%6],o)
     f.scale.set(.32*size,size,size);f.rotation.set(random()*.87,random()*6.28,(random()-.5)*2.85,'YXZ')
    }
   }
   for(let s of [-1,1]){
-   const x=s*(.93+random()*.36)
-   curve(o,[[x,.9,-.14],[x*.73,1.54,-.37],[x,2.24,-.69],[x*.41,2.53,-.8]],.094,0x64482c)
+   const x=s*(1.15+random()*.13)
+   curve(o,[[x,.9,-.14],[x*.96,1.54,-.57],[x,2.24,-.69],[x*.41,2.53,-.8]],.094,0x64482c)
    for(let j=0;j<22;j++){
-    const a=part(leaf,s*(1.19-.29*random()),2.55-j*.052,-.23+.1*Math.sin(j),j%2?0x3c7426:0x63892d,o)
+    const a=part(leaf,s*(1.31-.15*random()),2.55-j*.052,-.32+.1*Math.sin(j),j%2?0x3c7426:0x63892d,o)
     a.scale.set(.081,.21,.24);a.rotation.z=pi+(j%2?-.89:.71)
    }
   }
   const a=animal(['chameleon','python','frog','gecko'][i])
   o.add(a)
-  const size=[1.28,1.24,.235,.79][i]
-  a.scale.setScalar(size)
+  const branch=i===0?[canopy(),canopy(true)]:null
+  const frog=i===2,y=frog?1.49:1.43
   if(i===0){
-   a.position.set(-.19,1.16,-.09);a.rotation.y=.26
-   curve(o,[[-1.25,.8,.05],[-.84,1.14,.32],[-.34,1.18,.08],[.26,1.21,-.39],[1.22,1.8,-.45]],.058,0x614730)
+   const wood=bark(1,1)
+   const log=new T.TubeGeometry(branch[0],176,.071,22,true)
+   const uv=log.attributes.uv
+   for(let j=0;j<uv.count;j++)uv.setXY(j,uv.getY(j),uv.getX(j)*8)
+   part(log,0,0,0,wood,o)
+   // Only draw the fork itself. The approaches are shared with the outer branch.
+   const fork=new T.CatmullRomCurve3(Array.from({length:57},(_,j)=>branch[1].getPoint(.55+.4*j/56)))
+   const bridge=new T.TubeGeometry(fork,88,.069,18)
+   const st=bridge.attributes.uv
+   for(let j=0;j<st.count;j++)st.setXY(j,st.getY(j),st.getX(j)*4)
+   part(bridge,0,0,0,wood,o)
+   curve(o,[[-1.19,.88,-.31],[-.89,1.39,-.24],[-.99,1.915,-.074]],.066,wood)
+   curve(o,[[.56,.92,-.28],[.92,1.22,-.11],[1,1.4,-.035]],.064,wood)
+   curve(o,[[-.8,.88,-.39],[-.38,1.49,-.54],[.32,2.028,-.335]],.056,wood)
   }else if(i===3){
-   a.rotation.set(0,-1.52,.72,'ZXY')
-   a.position.set(.26,1.43,-.12)
-   curve(o,[[.85,.88,-.21],[.3,1.42,-.21],[-.27,2.08,-.36],[-.67,2.64,-.47]],.083,0x603921)
-  }else{
-   const frog=i===2,y=frog?1.545:1.47
-   a.position.set(0,y-.006,.04);a.rotation.y=frog?-.37:-1.09
-   const b=frog?.32:.89
-   for(let j=0;j<4;j++){
-    const stone=part(stoneGeo,0,y-.235-j*.16,-.075,0x59523c,o)
-    stone.scale.set(b+.06*j,.221,.43)
+   box(o,0,1.71,-.22,2.17,1.63,.26,bark(2.4,1.3))
+   for(let j=0;j<54;j++){
+    const s=j%2?1:-1,x=s*(1.025+random()*.068),h=1+j*.026
+    const f=part(leaf,x,h,.016,[0x4e7825,0x668b25,0x335a24][j%3],o)
+    f.scale.set(.057,.145+random()*.077,.122);f.rotation.z=s*(1.35+random()*1.38)
    }
-   // Project the specimen onto the moss to follow its pose instead of using an oval shadow.
+   for(const side of [-1,1]){
+    for(let j=0;j<18;j++){
+     const x=side*(1.04+.08*random())
+     oval(o,x,.98+j*.09,-.115,.11,.153,.086,j%2?0x573921:0x43301f)
+    }
+   }
+  }else{
+   const b=frog?.953:1.21,d=frog?.454:.528
+   for(let j=0;j<4;j++){
+    const stone=part(stoneGeo,0,y-.248-j*.16,-.075,0x59523c,o)
+    stone.scale.set(b+.04*j,.209,d)
+   }
    const base=document.createElement('canvas');base.width=base.height=512
    const c=base.getContext('2d'),r=b+.03
    c.fillStyle='#586335';c.fillRect(0,0,512,512)
-   const p=a.geometry.attributes.position,vec=new V()
-   a.updateMatrix()
-   c.fillStyle='#10160927'
-   for(let j=0;j<p.count;j+=3){
-    vec.fromBufferAttribute(p,j).applyMatrix4(a.matrix)
-    if(vec.y>y+.066)continue
-    c.fillRect(256+vec.x*256/r-5,256+(vec.z-.027)*256/.443-5,11,11)
-   }
-   c.filter='blur(7px)';c.drawImage(base,0,0);c.filter='none'
-   // Mottled moss, scattered leaf litter and a ragged edge.
    const noise=document.createElement('canvas');noise.width=noise.height=512
    const ctx=noise.getContext('2d')
    let state=17
@@ -183,8 +211,8 @@ export function makeVivarium(animal){
     c.fillRect(rnd()*512,rnd()*512,.8+rnd()*3,1.3)
    }
    for(let k=0;k<75;k++){
-    const theta=rnd()*2*pi,rad=.81+rnd()*.2
-    const x=r*rad*Math.cos(theta),z=.027+.443*rad*Math.sin(theta)
+    const theta=rnd()*2*pi,rad=.916+rnd()*.085
+    const x=r*rad*Math.cos(theta),z=-.043+d*rad*Math.sin(theta)
     if(!frog&&Math.abs(x)<.63&&z>-.22)continue
     for(let j=0;j<4;j++){
      const frond=part(leaf,x,y-.005,z,j%2?0x60822d:0x7b922e,o)
@@ -194,34 +222,25 @@ export function makeVivarium(animal){
     }
    }
    const mat=new T.CanvasTexture(base);mat.colorSpace=T.SRGBColorSpace;mat.anisotropy=4
-   const top=part(new T.CircleGeometry(1,72),0,y,.027,new T.MeshStandardMaterial({map:mat,bumpMap:mat,bumpScale:.004}),o)
-   top.rotation.x=-pi/2;top.scale.set(r,.443,1)
-   oval(o,0,y-.08,.027,r,.079,.443,0x4b542c)
+   const top=part(new T.CircleGeometry(1,72),0,y,-.043,new T.MeshStandardMaterial({map:mat,bumpMap:mat,bumpScale:.004}),o)
+   top.rotation.x=-pi/2;top.scale.set(r,d,1)
+   oval(o,0,y-.08,-.043,r,.079,d,0x4b542c)
    for(let j=0;j<110;j++){
     const angle=2*pi*random()
-    oval(o,b*Math.cos(angle),y-.046-random()*.055,.399*Math.sin(angle),.058,.041,.057,j%2?0x708834:0x41552a)
+    oval(o,b*Math.cos(angle),y-.046-random()*.055,-.043+(d-.035)*Math.sin(angle),.058,.041,.057,j%2?0x708834:0x41552a)
    }
   }
   instance(o)
-  // Keep the scanned supports still while the throat and flanks move.
-  const breath={value:0}
-  a.material.onBeforeCompile=shader=>{
-   shader.uniforms.breath=breath
-   const mask=['smoothstep(.32,.44,position.y)*smoothstep(.01,.08,position.z)','smoothstep(.0,.06,position.y)','smoothstep(.03,.21,position.y)','smoothstep(.06,.19,position.x)'][i]
-   shader.vertexShader='uniform float breath;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-    '#include <begin_vertex>\n transformed += normal * breath * '+mask+';')
-   if(i===1){
-    // The snake repeats the skin UVs. Its eyes and tongue occupy separate atlas tiles.
-    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
-     'vec2 uvSkin=vMapUv.x<=0.?vec2(vMapUv.x+1.,vMapUv.y):vMapUv.x>2.?vec2(1.5,.5):vec2(0.,1.)+fract(vMapUv*8.); diffuseColor *= texture2D(map,uvSkin*.5);')
-   }
-  }
-  a.material.customProgramCacheKey=()=> 'terrarium'+i
-  animated.push(t=>{breath.value=[.0014,.0013,.004,.0018][i]*Math.sin(t*(2+i*.35)+i)})
+  animated.push(animateSpecimen(i,a,branch,y,Math.random))
  }
  instance(scene)
  for(const mat of painted.values()){
   mat.map=map;mat.bumpMap=map;mat.bumpScale=.00055
  }
- return {scene,camera,animate:t=>animated.forEach(fn=>fn(t))}
+ let elapsed=0
+ return {scene,camera,focus:i=>animated[i].focus,animate(_time,dt){
+  elapsed+=dt
+  for(const animal of animated)animal.update(dt,elapsed)
+ }}
+
 }

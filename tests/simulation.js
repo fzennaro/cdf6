@@ -67,3 +67,10 @@ window.cabQA={
  otters(){return zMotion.filter(a=>a.type.includes('otter')).map(a=>[a.id,a.x,a.z,a.radius,a.rig,a.area.x0,a.area.x1,a.area.z0,a.area.z1])},
  pools(){return [[251,-368],[267,-359],[268,-374.5]].map(([x,z])=>[height(x,z),height(x-3,z),height(x+3,z),height(x,z+2),height(x,z-2)])}
 }
+window.vivaQA={
+ advance(seconds){
+  for(let t=0;t<seconds;t+=.04)gallery.animate(0,.04)
+  return gallery.focus(caseNo).toArray()
+ },
+ show(i){showExhibit(i,true)}
+}
