@@ -13,12 +13,12 @@ const result = await build({
 const js = '/*'+read('node_modules/three/LICENSE')+'*/\n'+result.outputFiles[0].text
 const files = ['h.gz','map.gz','city.gz','base.jpg','detail.jpg','region.jpg','region.gz','routes.gz']
 const data = files.map(path=>readFileSync('data/'+path).toString('base64'))
-for(const dir of ['photos','nature']){
+for(const dir of ['photos','nature','indoor']){
  const index=JSON.parse(read('data/'+dir+'/index.json'))
  for(const [id,entry] of Object.entries(index)){
   const base='data/'+dir+'/'+id
   entry.photo=readFileSync(base+'.webp').toString('base64')
-  if(dir==='nature')entry.mesh=readFileSync(base+'.gz').toString('base64')
+  if(dir!=='photos')entry.mesh=readFileSync(base+'.gz').toString('base64')
  }
  data.push(index)
 }

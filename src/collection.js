@@ -1,6 +1,7 @@
 // The embedded files are local to this visit, including the rights information.
 async function collection(files){
- const [photos,nature]=files
+ const [photos,nature,indoor]=files
+ Object.assign(nature,indoor)
  const media=$('media')
  function credit(text,author,url,license,link){
   const line=document.createElement('div')
@@ -31,6 +32,7 @@ async function collection(files){
   for(let j=0;j<count;j++){
    const [x,y,z,s,t]=[0,1,2,3,4].map(a=>view.getInt16(4+j*10+a*2,true)/12000)
    pos.push(x,y,z);uv.push(s,t)
+   if(!rig)continue
    let [hip,neck,chin]=rig
    let head=smooth((x-neck+.07)/.166)*smooth((y-chin*.57)/(.39*chin))
    if(k==='deer'||k==='reindeer')head=Math.max(head,smooth((y-chin)/.28)*smooth((x+.07)/.19))
@@ -42,7 +44,9 @@ async function collection(files){
    joint.push(n);weight.push(leg*(1-tail),head,tail)
   }
   for(let j=4+count*10;j<b.byteLength;j+=4)index.push(view.getUint32(j,true))
-  const geometry=geom({position:[pos,3],uv:[uv,2],limb:[joint,1],influence:[weight,3]},index)
+  const attrs={position:[pos,3],uv:[uv,2]}
+  if(rig)Object.assign(attrs,{limb:[joint,1],influence:[weight,3]})
+  const geometry=geom(attrs,index)
   geometry.computeVertexNormals()
   const model={geometry,rig,skin}
   zooModels.set(k+'false',model)

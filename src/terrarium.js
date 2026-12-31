@@ -1,12 +1,12 @@
 import * as T from 'three'
 export const exhibits=[
  ['Caméléon de Parson','Calumma parsonii','cameleon-de-parson','Ses yeux peuvent regarder dans deux directions différentes.'],
- ['Python vert','Morelia viridis','python-vert','Repère sa tête entre les boucles de son corps posé sur la branche.'],
+ ['Python vert','Morelia viridis','python-vert','Observe les écailles et la tête triangulaire du serpent.'],
  ['Phyllobate terrible','Phyllobates terribilis','phyllobate-terrible','La couleur vive de cette petite grenouille avertit les prédateurs.'],
  ['Gecko géant de Madagascar','Phelsuma madagascariensis','gecko-geant-de-madagascar','Observe ses doigts élargis et la ligne rouge qui traverse son œil.']
 ]
 const pi=Math.PI,V=T.Vector3
-export function makeVivarium(){
+export function makeVivarium(animal){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(58,1,.009,30)
  scene.background=new T.Color(0x0c1517)
  scene.fog=new T.FogExp2(0x14211c,.047)
@@ -30,22 +30,9 @@ export function makeVivarium(){
  function box(o,x,y,z,a,b,c,col){
   const m=part(cube,x,y,z,col,o);m.scale.set(a,b,c);return m
  }
- function stick(o,u,v,r,col){
-  const a=new V(...u),b=new V(...v),mid=a.clone().lerp(b,.5)
-  const m=part(cyl,...mid,col,o)
-  m.scale.set(r,b.distanceTo(a),r);m.quaternion.setFromUnitVectors(new V(0,1,0),b.sub(a).normalize());return m
- }
- function curve(o,pts,r,col,taper=false){
+ function curve(o,pts,r,col){
   const path=new T.CatmullRomCurve3(pts.map(a=>new V(...a)))
-  const geo=new T.TubeGeometry(path,Math.max(20,pts.length*3),r,12,false)
-  if(taper){
-   const pos=geo.attributes.position,uv=geo.attributes.uv
-   for(let i=0;i<pos.count;i++){
-    const u=uv.getX(i),v=new V().fromBufferAttribute(pos,i).lerp(path.getPointAt(u),Math.pow(u,1.32)*.96)
-    pos.setXYZ(i,...v)
-   }
-  }
-  return part(geo,0,0,0,col,o)
+  return part(new T.TubeGeometry(path,24,r,12),0,0,0,col,o)
  }
  // Combine the many repeated details within each display case.
  function instance(o){
@@ -143,85 +130,94 @@ export function makeVivarium(){
     a.scale.set(.081,.21,.24);a.rotation.z=pi+(j%2?-.89:.71)
    }
   }
-  const y=1.52
-  curve(o,[[-1.37,y-.19,-.17],[-.59,y,.04],[0,y,0],[.72,y+.01,-.08],[1.4,y+.39,-.28]],.076,0x634329)
-  for(let j=0;j<115;j++){
-   const x=random()*1.53-.77
-   oval(o,x,y+.04+random()*.031,-x*.084+.038,.024,.014,.017,j%2?0x78903d:0x41552a)
-  }
-  const a=new T.Group();a.position.set(0,y+.08,.038);o.add(a)
-  const eyes=[]
-  function eye(x,y,z,r,iris,slit=false){
-   const e=new T.Group();e.position.set(x,y,z);a.add(e);eyes.push(e)
-   const side=Math.sign(z)
-   oval(e,0,0,0,r,r,r,iris)
-   oval(e,0,0,side*r*.89,r*(slit?.18:.46),r*(slit?.8:.49),r*.23,0x101615)
-   oval(e,r*.14,r*.19,side*r*1.1,r*.133,r*.145,r*.06,0xffffff)
-  }
-  if(i===1){
-   const points=[]
-   for(let j=0;j<=150;j++){
-    const u=j/150,theta=u*pi*10+pi*.23
-    points.push([-.275+.54*u+.028*Math.sin(theta),.138*Math.cos(theta)-.084,.129*Math.sin(theta)-.011])
-   }
-   curve(a,points,.057,0x609c38)
-   curve(a,[points[0],[-.303,.017,.008],[-.344,.02,-.048],[-.484,.018,-.022]],.047,0x609c38,true)
-   for(let j=1;j<points.length;j+=3){
-    const [x,b,z]=points[j]
-    oval(a,x,b+.032,z+.032,.009,.013,.01,j%2?0xeffdbe:0xe0ed83)
-   }
-   curve(a,[points.at(-1),[.248,.045,.131],[.133,.04,.157],[.034,.023,.202]],.04,0x75ab32)
-   oval(a,-.025,.018,.217,.094,.045,.057,0x8fbe42)
-   oval(a,-.054,.003,.217,.079,.021,.054,0xded88b)
-   for(let s of [-1,1])eye(-.068,.032,.217+s*.051,.014,0xffde58,true)
-   for(let j=0;j<6;j++)oval(a,-.113+j*.013,.012,.253+j*.003,.003,.004,.003,0x473e29)
+  const a=animal(['chameleon','python','frog','gecko'][i])
+  o.add(a)
+  const size=[1.28,1.24,.235,.79][i]
+  a.scale.setScalar(size)
+  if(i===0){
+   a.position.set(-.19,1.16,-.09);a.rotation.y=.26
+   curve(o,[[-1.25,.8,.05],[-.84,1.14,.32],[-.34,1.18,.08],[.26,1.21,-.39],[1.22,1.8,-.45]],.058,0x614730)
+  }else if(i===3){
+   a.rotation.set(0,-1.52,.72,'ZXY')
+   a.position.set(.26,1.43,-.12)
+   curve(o,[[.85,.88,-.21],[.3,1.42,-.21],[-.27,2.08,-.36],[-.67,2.64,-.47]],.083,0x603921)
   }else{
-   const frog=i===2,gecko=i===3
-   const body=frog?0xffb914:gecko?0x55b337:0x4d9b67
-   const head=frog?0xffcd20:gecko?0x8bd642:0x89b258
-   const b=frog?.081:gecko?.069:.136
-   oval(a,0,b,0,frog?.106:.186,frog?.067:gecko?.049:.133,gecko?.052:.081,body)
-   const x=frog?.073:.167,h=b+(frog?.032:gecko?.013:.045)
-   oval(a,x,h,0,frog?.081:.102,frog?.053:gecko?.049:.101,frog?.079:.078,head)
-   oval(a,x+.027,h-.024,0,.079,.023,.074,frog?0xffbd19:0xbccc62)
-   for(let s of [-1,1]){
-    const r=frog?.023:gecko?.016:.032
-    eye(x+.019,h+.021,s*.068,r,frog?0x373837:gecko?0xe9c178:0xc2c966)
-    curve(a,[[x-.019,h-.022,s*.075],[x+.065,h-.022,s*.061],[x+.097,h-.018,s*.031]],.0026,0x514e30)
-    if(gecko)curve(a,[[.065,.084,s*.045],[.168,h+.017,s*.071],[.234,h+.021,s*.056]],.0052,0xb73b21)
-    for(let k of [-1,1]){
-     const u=(frog?.059:.105)*k,l=s*.084
-     const paw=[u+.036,-.015,s*.073]
-     curve(a,[[u,b,0],[u-.037*k,b*.68,l],[u-.014,b*.39,s*.118],paw],frog?.022:.019,body)
-     for(let j=-2;j<=2;j++){
-      const toe=[paw[0]+.033+j*.008,-.029,paw[2]+.013*j]
-      stick(a,paw,toe,.0047,head);oval(a,...toe,.009,.004,.006,head)
-     }
+   const frog=i===2,y=frog?1.545:1.47
+   a.position.set(0,y-.006,.04);a.rotation.y=frog?-.37:-1.09
+   const b=frog?.32:.89
+   for(let j=0;j<4;j++){
+    const stone=part(stoneGeo,0,y-.235-j*.16,-.075,0x59523c,o)
+    stone.scale.set(b+.06*j,.221,.43)
+   }
+   // Project the specimen onto the moss to follow its pose instead of using an oval shadow.
+   const base=document.createElement('canvas');base.width=base.height=512
+   const c=base.getContext('2d'),r=b+.03
+   c.fillStyle='#586335';c.fillRect(0,0,512,512)
+   const p=a.geometry.attributes.position,vec=new V()
+   a.updateMatrix()
+   c.fillStyle='#10160927'
+   for(let j=0;j<p.count;j+=3){
+    vec.fromBufferAttribute(p,j).applyMatrix4(a.matrix)
+    if(vec.y>y+.066)continue
+    c.fillRect(256+vec.x*256/r-5,256+(vec.z-.027)*256/.443-5,11,11)
+   }
+   c.filter='blur(7px)';c.drawImage(base,0,0);c.filter='none'
+   // Mottled moss, scattered leaf litter and a ragged edge.
+   const noise=document.createElement('canvas');noise.width=noise.height=512
+   const ctx=noise.getContext('2d')
+   let state=17
+   const rnd=()=>((state=state*16807%2147483647)/2147483647)
+   for(const size of [12,44,133,499]){
+    const field=ctx.createImageData(size,size)
+    for(let k=0;k<field.data.length;k+=4){
+     const v=35+174*rnd()
+     field.data.set([v,v+7,v*.83,255],k)
+    }
+    ctx.putImageData(field,0,0)
+    c.globalAlpha=.42;c.globalCompositeOperation='overlay'
+    c.drawImage(noise,0,0,size,size,0,0,512,512)
+   }
+   c.globalCompositeOperation='source-over'
+   for(let k=0;k<3600;k++){
+    c.globalAlpha=.12+.28*rnd();c.fillStyle=k%2?'#c2ad58':'#27210c'
+    c.fillRect(rnd()*512,rnd()*512,.8+rnd()*3,1.3)
+   }
+   for(let k=0;k<75;k++){
+    const theta=rnd()*2*pi,rad=.81+rnd()*.2
+    const x=r*rad*Math.cos(theta),z=.027+.443*rad*Math.sin(theta)
+    if(!frog&&Math.abs(x)<.63&&z>-.22)continue
+    for(let j=0;j<4;j++){
+     const frond=part(leaf,x,y-.005,z,j%2?0x60822d:0x7b922e,o)
+     const length=.028+rnd()*.093
+     frond.scale.set(length*.24,length,length)
+     frond.rotation.set(.43+rnd(),rnd()*2*pi,.46,'YXZ')
     }
    }
-   if(!frog){
-    const tail=[]
-    for(let j=0;j<46;j++){
-     const u=j/45,t=u*8.8
-     tail.push(gecko?[-.11-u*.32,.065-.223*u,.07+.039*Math.sin(4*u)]:[-.278+.16*(1-u)*Math.cos(t),.116-.134*(1-u)*Math.sin(t),.032])
-    }
-    curve(a,tail,.045,body,true)
-    for(let j=0;j<85;j++){
-     const u=(random()-.5)*.32,theta=random()*2*pi,r=Math.sqrt(1-(u/.189)**2)
-     oval(a,u,b+Math.cos(theta)*r*(gecko?.05:.135),Math.sin(theta)*r*(gecko?.053:.082),.007,.007,.007,gecko?0xdf4824:j%2?0xaaca48:0x48ac9d)
-    }
-    if(!gecko)for(let j=0;j<18;j++){
-     const u=(j-9)*.018
-     oval(a,u,b+.134*Math.sqrt(1-(u/.19)**2),0,.009,.016,.01,0xafd273)
-    }
+   const mat=new T.CanvasTexture(base);mat.colorSpace=T.SRGBColorSpace;mat.anisotropy=4
+   const top=part(new T.CircleGeometry(1,72),0,y,.027,new T.MeshStandardMaterial({map:mat,bumpMap:mat,bumpScale:.004}),o)
+   top.rotation.x=-pi/2;top.scale.set(r,.443,1)
+   oval(o,0,y-.08,.027,r,.079,.443,0x4b542c)
+   for(let j=0;j<110;j++){
+    const angle=2*pi*random()
+    oval(o,b*Math.cos(angle),y-.046-random()*.055,.399*Math.sin(angle),.058,.041,.057,j%2?0x708834:0x41552a)
    }
   }
-  a.scale.setScalar([.93,.9,.46,.65][i]);a.rotation.y=i===1?.31:-.25
-  instance(a);instance(o)
-  animated.push(t=>{
-   a.scale.y=[.93,.9,.46,.65][i]*(1+.025*Math.sin(t*2.52+i))
-   for(const [k,e] of eyes.entries())e.rotation.y=.28*Math.sin(t*(.83+.12*k)+i+k)
-  })
+  instance(o)
+  // Keep the scanned supports still while the throat and flanks move.
+  const breath={value:0}
+  a.material.onBeforeCompile=shader=>{
+   shader.uniforms.breath=breath
+   const mask=['smoothstep(.32,.44,position.y)*smoothstep(.01,.08,position.z)','smoothstep(.0,.06,position.y)','smoothstep(.03,.21,position.y)','smoothstep(.06,.19,position.x)'][i]
+   shader.vertexShader='uniform float breath;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+    '#include <begin_vertex>\n transformed += normal * breath * '+mask+';')
+   if(i===1){
+    // The snake repeats the skin UVs. Its eyes and tongue occupy separate atlas tiles.
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
+     'vec2 uvSkin=vMapUv.x<=0.?vec2(vMapUv.x+1.,vMapUv.y):vMapUv.x>2.?vec2(1.5,.5):vec2(0.,1.)+fract(vMapUv*8.); diffuseColor *= texture2D(map,uvSkin*.5);')
+   }
+  }
+  a.material.customProgramCacheKey=()=> 'terrarium'+i
+  animated.push(t=>{breath.value=[.0014,.0013,.004,.0018][i]*Math.sin(t*(2+i*.35)+i)})
  }
  instance(scene)
  for(const mat of painted.values()){

@@ -529,6 +529,7 @@ function reset(){
  mode(false);select(null);X=185;Z=486.2;altitude=255;yaw=.819;pitch=-.418;eye=height(X,Z)+altitude;dirty=true
 }
 function jump(p,street=walking){
+ if(p===museumStop){visitMuseum();return}
  if(p===roomStop||p[0]==='Vivarium'||p.viva!=null){visitRoom(p.viva,p.viva!=null);return}
  if(p[0]==="Loutre d'Europe"||p[0]==='Loutres Cendrées'){
   zooStop(stops.findIndex(stop=>stop[2]===(p[0]==='Loutres Cendrées'?'smallotter':'otter')))
@@ -736,7 +737,7 @@ function controls(){
  const q=$('query')
  function fill(){
   let s=normalize(q.value),words=s.split(' '),list=s?all.filter(p=>words.every(w=>p.norm.includes(w)||p.stationName?.includes(w))).sort((a,b)=>score(b)-score(a)).slice(0,80):suggestions
-  function score(p){return (p.stationName===s?120:p.norm==s?100:0)+(p===roomStop||p.stop!=null||p.viva!=null?110:0)+(p.halt?7:0)+(p.norm.startsWith(s)?15:0)+(p.norm.includes(s)?6:0)+(p[3]=='Rue'?4:0)+(suggestions.includes(p)?5:0)-p.norm.length*.08}
+  function score(p){return (p.stationName===s?120:p.norm==s?100:0)+(p===roomStop||p===museumStop||p.stop!=null||p.viva!=null?110:0)+(p.halt?7:0)+(p.norm.startsWith(s)?15:0)+(p.norm.includes(s)?6:0)+(p[3]=='Rue'?4:0)+(suggestions.includes(p)?5:0)-p.norm.length*.08}
   $('caption').textContent=s?(list.length?'Résultats dans la région':'Aucun lieu trouvé. Essaie un nom plus court.'):'Lieux à découvrir'
   $('results').replaceChildren();$('results').scrollTop=0
   for(let p of list){
@@ -803,7 +804,7 @@ async function init(){
  await progress(73,'Mise en place des rues et des arbres…')
  wood();updateLand=makeLand();prepare();zooScene();zooUI();downtown()
  // The regional platforms are built with the vehicles in downtown().
- suggestions.push(roomStop,...railPlaces);places.push(roomStop,...railPlaces)
+ suggestions.push(roomStop,museumStop,...railPlaces);places.push(roomStop,museumStop,...railPlaces)
  for(const place of railPlaces)makeTag(place)
  reset();controls()
  await progress(94,'Préparation de la vue du centre…')

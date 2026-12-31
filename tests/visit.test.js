@@ -22,15 +22,16 @@ test('Parvis, hall, passage et montée sur le quai des voies 1 et 2',()=>{
 })
 
 test('Les images locales et tous les triangles importés sont lisibles et attribués',()=>{
- for(const folder of ['photos','nature']){
+ for(const folder of ['photos','nature','indoor']){
   const load=name=>readFileSync(new URL('../data/'+folder+'/'+name, import.meta.url))
   const catalog=JSON.parse(load('index.json'))
   for(const [key,m] of Object.entries(catalog)){
    assert.ok(m.author&&m.name&&(m.lic||m.version))
    assert.equal(load(key+'.webp').toString('ascii',8,12),'WEBP')
    if(folder==='photos')continue
-   assert.ok(m.rig.length===3&&m.rig.every(Number.isFinite))
+   if(folder==='nature')assert.ok(m.rig.length===3&&m.rig.every(Number.isFinite))
    const buf=gunzipSync(load(key+'.gz')),n=buf.readUInt32LE(),indices=4+n*10
+   if(folder==='indoor')assert.ok(m.uid.length===32&&n>6000,key)
    assert.ok(n>500&&buf.length>indices)
    assert.equal((buf.length-indices)%12,0)
    for(let i=indices;i<buf.length;i+=4)assert.ok(buf.readUInt32LE(i)<n,key)

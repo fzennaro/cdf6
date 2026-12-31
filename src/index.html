@@ -88,9 +88,15 @@ dialog{width:min(448px,95vw);padding:18px 18px 14px;max-height:88dvh;overflow:au
 #vCaption{margin-bottom:9px;line-height:1.42;color:#dfedeb}
 #vLink{position:absolute;right:12px;top:12px;font-size:12px;color:#acf4d0}
 #vGuide{background:#0a1d17dd;top:16px;padding:10px 18px;border-radius:18px;color:#e9fff1;white-space:nowrap}
-#vPanel button,#vVisit,#vDoor{background:#205d50;color:white;border-radius:9px}
+#mVisit,#mDoor,#vPanel button,#vVisit,#vDoor{background:#205d50;color:white;border-radius:9px}
 #vPanel button{flex:auto}
-#vVisit{margin-bottom:12px}
+#vVisit,#mVisit{margin:0 0 12px}
+ #vPanel .row{gap:5px}
+ #vPanel button{padding:0 9px}
+ #vPanel #vSwitch,#zcard #mDoor,#mVisit{background:#91412b}
+ #zcard .row button{flex:1 1 auto}
+ @media(max-width:500px){#vNumber{font-size:10px}#vName{font-size:17px}#vCaption{font-size:12px}#vPanel .row{gap:3px}#zcard #zall svg{display:none}#vPanel #vReturn{font-size:0}#vReturn:after{content:'Parc';font-size:11px}}
+ @media(max-height:510px){.vivarium #vPanel{bottom:6px;padding:6px 10px}.vivarium #vGuide,#vCaption,#vLink,#vNumber{display:none}#vName{font-size:14px}}
 .vivarium :is(#zcard,#labels,.bar,.mapbox,.topo,.hint,#notice,.brand,.right){display:none!important}
 #zcard .row{gap:4px}#zcard .row button{padding:0 8px}
 @media(max-width:620px){#vGuide{font-size:10px;padding:7px}#vPanel button,#zcard .row button{padding:0 4px;font-size:11px}#vLink{display:none}.vivarium #stick{bottom:208px}}
@@ -107,10 +113,10 @@ dialog{width:min(448px,95vw);padding:18px 18px 14px;max-height:88dvh;overflow:au
 <div id="vPanel" class="glass">
  <div id="vNumber"></div><a id="vLink" target="_blank" rel="noopener">Fiche MUZOO ↗</a>
  <h2 id="vName"></h2><div id="vCaption"></div>
- <div class="row"><button id="vBack" aria-label="Terrarium précédent">←</button><button id="vClose"></button><button id="vNext">Suivant →</button><button id="vReturn">Retour au parc</button></div>
+ <div class="row"><button id="vBack" aria-label="Étape précédente">←</button><button id="vClose"></button><button id="vNext">Suivant →</button><button id="vSwitch">Musée</button><button id="vReturn">Retour au parc</button></div>
  </div><div id="vGuide">Salle reconstituée   ·   Flèches pour marcher   ·   Souris pour regarder</div>
-<section id="zcard" class="glass"><div id="zcount"></div><button class="sq" id="zexit" title="Quitter la visite et rester sur l’allée" data-i="closeZoo"></button><button id="zname"></button><div id="ztip"></div><div class="row"><button id="zprev" title="Étape précédente" class="sq" data-i="previous"></button><button id="vDoor">Vivarium</button><button id="zall" data-i="map">Parc</button><button id="zzoom"></button><button id="znext" class="sel">Suivant ›</button></div><div id="zprogress"></div></section>
-<dialog id="zlist"><header><h2>MUZOO · Bois du Petit-Château</h2><button class="sq" title="Fermer" data-i="close"></button></header><button id="vVisit">Entrer dans le vivarium →</button><div id="zcolumns"><canvas id="zplan" width="1200" height="735"></canvas><div id="zitems"></div></div>
+<section id="zcard" class="glass"><div id="zcount"></div><button class="sq" id="zexit" title="Quitter la visite et rester sur l’allée" data-i="closeZoo"></button><button id="zname"></button><div id="ztip"></div><div class="row"><button id="zprev" title="Étape précédente" class="sq" data-i="previous"></button><button id="mDoor">Musée</button><button id="vDoor">Vivarium</button><button id="zall" data-i="map">Parc</button><button id="zzoom"></button><button id="znext" class="sel">Suivant ›</button></div><div id="zprogress"></div></section>
+<dialog id="zlist"><header><h2>MUZOO · Bois du Petit-Château</h2><button class="sq" title="Fermer" data-i="close"></button></header><button id="mVisit">Visiter le musée →</button> <button id="vVisit">Entrer dans le vivarium →</button><div id="zcolumns"><canvas id="zplan" width="1200" height="735"></canvas><div id="zitems"></div></div>
 <p class="sub">Choisis un numéro ou une espèce. Le gros plan place une caméra virtuelle dans l’habitat. « Depuis l’allée » te ramène côté visiteurs. En cliquant sur le nom de l’animal, tu réactives le suivi automatique. Déplace la souris en maintenant le clic pour reprendre le contrôle de la caméra.</p>
 <p class="sub">Parc et vivarium reconstitués à partir du <a target="_blank" href="https://muzoo.ch/wp-content/uploads/2023/09/MUZOO_Plan_zoo2023.pdf">plan de MUZOO de 2023</a>, du <a target="_blank" href="https://muzoo.ch/animals/">répertoire des espèces</a> et des tracés © contributeurs OpenStreetMap. Les clôtures suivent les tracés disponibles. Bassins, hauteurs, végétation, aménagements et animaux sont illustratifs. Les effectifs et les positions ne sont pas ceux d’un relevé en temps réel. Le musée et le vivarium ne sont pas visitables à l’intérieur.</p></dialog>
 <div id="homeAir" hidden></div>
@@ -136,6 +142,7 @@ dialog{width:min(448px,95vw);padding:18px 18px 14px;max-height:88dvh;overflow:au
 <p>À pied, le bouton appareil photo ouvre Google Street View en ligne à proximité du point observé, dans la direction du regard. La couverture et la date des images varient selon les rues.</p>
 <h3>À propos de la maquette</h3>
 <p>Les volumes et les toitures proviennent de swissBUILDINGS3D 3.0 (secteur levé en 2023). Sept photos sont projetées sur Espacité, la gare et les immeubles des numéros 45, 47 et 55 de la rue Numa-Droz. Des motifs de ces façades sont réutilisés ailleurs. Au-delà de la ville, les volumes sont simplifiés à partir des empreintes OpenStreetMap. La végétation et les tracés au sol sont reconstitués. Les ponts, les tunnels et les entrées peuvent être imprécis. La visite ne tient pas compte des droits de passage.</p>
+<p><b>Musée de MUZOO</b> · Choisis Musée depuis le parc ou le vivarium. Explore les quatre espaces de <a href="https://muzoo.ch/decouvrir/musee/" target="_blank" rel="noopener">Plan B</a> à pied ou avec Suivant. La scénographie, les dimensions et les spécimens sont une interprétation. Pour les reptiles, les modèles 3D sont adaptés d’animaux proches.</p>
 <p><b>Vivarium</b> · Entre depuis MUZOO ou depuis Lieux. Les flèches permettent de marcher. Fais glisser la souris pour regarder autour de toi, puis utilise Espace pour passer en gros plan. La salle et les animaux sont des interprétations 3D inspirées du <a href="https://muzoo.ch/decouvrir/musee/vivarium/" target="_blank" rel="noopener">vivarium de MUZOO</a>.</p>
 <p><b>Gare CFF</b> · Traverse le hall, continue tout droit et tourne à gauche au fond du passage pour monter sur le quai des voies 1 et 2. Le bouton au-dessus de la vue permet aussi de rejoindre le quai. Le hall et les escaliers sont reconstitués. Choisis Monter quand les portes sont ouvertes. Les flèches permettent de se déplacer dans la voiture. À quai, choisis Monter puis Conduire. M sélectionne la marche avant, P ferme les portes. Les flèches ↑ et ↓ déplacent le manipulateur, N le ramène au neutre. Acquitte les avertissements avec A. Espace déclenche le freinage d’urgence. A réarme le système après l’arrêt. Les vitesses marquées OSM sont issues de la carte et les autres sont estimées. Les feux et les commandes sont une simulation ludique. Les trains parcourent les lignes du Locle et de Neuchâtel. Choisis Temps ×1 pour accélérer ou Arrêt suivant pour avancer directement au prochain quai. Vue fenêtre donne ensuite accès à Vue extérieure. Fais glisser la souris pour tourner autour du train. Descends à quai ou reste à bord pour le retour.</p>
 <p><b>Les Éplatures</b> · Choisis Piloter pour embarquer. Maintiens Z ou W pour mettre les gaz, puis ↑ pour décoller. ← et → pour tourner, ↓ pour descendre, S pour réduire les gaz et B pour freiner. V change de vue. Le bouton Jet ou Monomoteur change d’appareil et te replace en début de piste. Échap termine le vol. Les horaires et la physique sont simulés.</p>

@@ -1,6 +1,6 @@
 # La Chaux-de-Fonds en 3D
 
-Promenade en français dans la ville et visite de MUZOO. Le relief et les volumes proviennent des données topographiques suisses. La visite utilise sept photographies locales, treize modèles animaliers texturés et des éléments 3D dessinés pour ce projet.
+Promenade en français dans la ville et visite de MUZOO. Le relief et les volumes proviennent des données topographiques suisses. La visite utilise sept photographies locales, vingt modèles animaliers texturés et des éléments 3D dessinés pour ce projet.
 
 **[Télécharger la visite hors ligne](https://raw.githubusercontent.com/fzennaro/cdf6/main/La-Chaux-de-Fonds-3D.html)** · Enregistrer le fichier HTML sur l’ordinateur, puis l’ouvrir dans Chrome ou Edge avec WebGL 2 activé. Les liens vers les fiches de MUZOO et Street View nécessitent Internet.
 
@@ -13,15 +13,19 @@ Promenade en français dans la ville et visite de MUZOO. Le relief et les volume
 - **Survol** et **À pied** se sélectionnent en haut de l’écran ou avec la barre d’espace. Les flèches permettent d’avancer et de tourner. ZQSD et WASD permettent aussi les déplacements latéraux. Maj accélère.
 - Faire glisser la souris pour regarder autour de soi. Les deux axes sont inversés par défaut par rapport à la première version. Le bouton **?** permet de changer le sens. La molette règle l’altitude, la distance parcourue ou le zoom dans le parc.
 - **Lieux** propose notamment la Tour Espacité, la Grande Fontaine et la gare. **Entrée** ouvre la recherche, **M** le plan. Cliquer sur le plan pour se déplacer.
-- **MUZOO** ouvre la visite. **Parc** affiche les 23 étapes extérieures et les quatre terrariums. **Depuis l’allée** quitte le gros plan. En gros plan, la caméra suit l’animal. Faire glisser la vue pour reprendre la main et cliquer sur le nom pour se recentrer.
+- **MUZOO** ouvre la visite. **Parc** affiche les 23 étapes extérieures et donne accès aux quatre terrariums et au musée. **Depuis l’allée** quitte le gros plan. En gros plan, la caméra suit l’animal. Faire glisser la vue pour reprendre la main et cliquer sur le nom pour se recentrer.
 
 Les loutres d’Europe et les loutres cendrées nagent aux étapes 18 et 19. Leurs sillages suivent la nage et leurs corps passent sous la surface pendant les plongées.
 
-**Vivarium** ouvre une galerie 3D avec quatre terrariums. Se déplacer avec les flèches, ZQSD ou WASD et regarder autour de soi avec la souris. **Gros plan** ou **Espace** permet de passer de l’allée au détail de l’animal. **Retour au parc** ou **Échap** ferme la galerie. La recherche accepte également le nom des espèces.
+**Vivarium** ouvre une galerie 3D avec quatre terrariums. Se déplacer avec les flèches, ZQSD ou WASD et regarder autour de soi avec la souris. **Gros plan** ou **Espace** permet de passer de l’allée au détail de l’animal. En gros plan, glisser la souris ou utiliser les flèches pour tourner autour de l’animal. La molette ajuste le zoom. **Retour au parc** ou **Échap** ferme la galerie. La recherche accepte également le nom des espèces.
 
 ![Les bassins des loutres](docs/bassins.jpg)
 
-![Un terrarium de la galerie](docs/vivarium.jpg)
+![Caméléon dans le vivarium](docs/vivarium.jpg)
+
+**Musée** ouvre l’exposition **Plan B**. Contourner l’éléphant, rejoindre la scène et emprunter le passage à droite. L’escalier mène aux vitrines et au balcon. Les flèches de la fiche parcourent les quatre espaces. **Espace** active le bouton de la salle, par exemple pour changer l’éclairage de la scène. On peut aussi rechercher **Musée de MUZOO** ou **Plan B**.
+
+![Le grand bain dans le musée](docs/musee.jpg)
 
 ## Trains
 
@@ -101,6 +105,7 @@ Le fichier autonome est produit dans `dist/La-Chaux-de-Fonds-3D.html`. La versio
 | `src/flying.js` et `src/pilot.js` | Commandes et physique de vol |
 | `src/bodywork.js` | Profils de cabines, fuselages et ailes |
 | `src/vehicles.js` | Rames, portes, animations, caméras et commandes |
+| `src/museum.js` | Exposition, escalier et circulation entre les deux niveaux |
 | `src/collection.js` | Chargement des modèles 3D, textures, animation et crédits |
 | `src/zoo.js` | Parc, clôtures, plan et étapes |
 | `src/wildlife.js` | Maillages, profils anatomiques et pelages |
@@ -113,7 +118,7 @@ Pour contrôler les 50 individus en situation, exécuter `node build.mjs --test-
 
 - **Office fédéral de topographie swisstopo**. swissBUILDINGS3D 3.0, swissALTI3D, SWISSIMAGE, swissBOUNDARIES3D et Répertoire officiel des adresses de bâtiments. [Catalogue des géodonnées](https://data.geo.admin.ch/) et [conditions de réutilisation](https://www.swisstopo.admin.ch/en/terms-of-use-free-geodata-and-geoservices). Les bâtiments du secteur proviennent des dalles 2023. Les dates des autres couches varient.
 - **© contributeurs OpenStreetMap**. Les données adaptées des voies, points d’intérêt, arbres et clôtures sont disponibles dans `data/map.gz`, `data/routes.gz` et `data/zooData.json` sous [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). [Attribution et informations](https://www.openstreetmap.org/copyright). Les coordonnées locales sont en mètres, avec X = Est LV95 − 2 553 000 et Z = 1 217 000 − Nord LV95.
-- [Plan de MUZOO de 2023](https://muzoo.ch/wp-content/uploads/2023/09/MUZOO_Plan_zoo2023.pdf) et [répertoire des espèces](https://muzoo.ch/animals/). Treize modèles texturés sont adaptés de Sketchfab via Objaverse. Les deux espèces de loutres partagent un maillage. Les autres animaux et certains jeunes utilisent les modèles procéduraux du projet. Les positions, les effectifs et certains aménagements sont illustratifs. La visite couvre une sélection d’espèces du parc et du [vivarium](https://muzoo.ch/decouvrir/musee/vivarium/). Les quatre espèces de la galerie figurent au répertoire de MUZOO. Leur modélisation et la disposition des terrariums sont illustratives. L’intérieur du musée reste hors du périmètre.
+- [Plan de MUZOO de 2023](https://muzoo.ch/wp-content/uploads/2023/09/MUZOO_Plan_zoo2023.pdf) et [répertoire des espèces](https://muzoo.ch/animals/). Vingt modèles texturés sont adaptés de Sketchfab via Objaverse. Les deux espèces de loutres partagent un maillage. Les autres animaux et certains jeunes utilisent les modèles procéduraux du projet. Les positions, les effectifs et certains aménagements sont illustratifs. La visite couvre une sélection d’espèces du parc et du [vivarium](https://muzoo.ch/decouvrir/musee/vivarium/). Les quatre espèces de la galerie figurent au répertoire de MUZOO. Leur modélisation et la disposition des terrariums sont illustratives. Les quatre espaces du musée s’inspirent du [dossier de MUZOO](https://muzoo.ch/wp-content/uploads/2022/12/Inauguration_MUZOO.pdf#page=6). Le plan, les dimensions, la sélection de spécimens et la mise en scène sont interprétés.
 - Les détails de la ville ont été dessinés en s’appuyant sur des références visuelles de [la tour et de l’avenue](https://www.hochparterre.ch/nachrichten/presseschau/la-chaux-de-fonds-boomt-und-schrumpft-trotzdem), [la gare](https://commons.wikimedia.org/wiki/File:Gare_CFF_de_la_Chaux-de-Fonds.jpg), [la place de la gare](https://www.blick.ch/fr/suisse/romande/la-chaux-de-fonds-depart-a-la-direction-de-capitale-culturelle-id21260200.html) et [la Grande Fontaine](https://www.myswitzerland.com/en/experiences/explore-the-city-on-foot/). Voir aussi le [guide de la Ville](https://www.chaux-de-fonds.ch/tourisme/Documents/chx_a_pieds.pdf). Les photographies utilisées en texture, les modèles réutilisés et les conditions de redistribution sont détaillés dans les [crédits](CREDITS.md) et dans le menu **?** de la visite.
 - Three.js est intégré sous licence MIT, reproduite dans le fichier HTML.
 
