@@ -15,6 +15,25 @@ dialog{width:min(448px,95vw);padding:18px 18px 14px;max-height:88dvh;overflow:au
 #transit{position:absolute;z-index:4;top:143px;left:50%;transform:translateX(-50%);background:#175849;color:white;padding:11px 18px;border-radius:12px;box-shadow:0 3px 15px #0004;white-space:nowrap}
 #transit:hover{background:#236e5e}
 #info{max-height:85vh;overflow:auto}
+#journey{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);padding:13px 15px;width:min(414px,95vw);z-index:6}
+#journey [hidden],#journey[hidden],.traffic .hint,.passenger #streetview,.passenger .tag,.planeView .tag{display:none!important}
+#jHeader,#jActions,#jBoard button{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#jHeader{color:#9ee7ca;font-size:13px;font-weight:650;letter-spacing:.2px;min-height:21px}
+#jExit{height:22px;font-size:22px;padding:0 5px}
+#jActions{margin-top:10px}
+#journey button{border-radius:9px}
+#jActions button{flex:1 1 auto;font-size:13px;padding:0 7px;background:#ffffff11}
+#jActions button:hover,#jBoard button:enabled:hover{background:#ffffff25}
+#jActions .cta,#jBoard button:enabled strong{background:#d9f6e9;color:#17392f}
+#jActions .cta:hover{background:white}
+#jBoard button{margin-top:6px;width:100%;padding:3px 0 3px 5px;text-align:left;font-size:14px}
+#jBoard b{white-space:pre;min-width:110px}
+#jBoard span{font-size:12px;color:#cad9dd;font-weight:400}
+#jBoard strong{font-size:13px;text-align:center;padding:8px 10px;border-radius:8px;min-width:83px}
+#jBoard button:disabled{opacity:.76;cursor:default}
+@media(max-width:1050px){#journey{bottom:96px}}
+@media(max-width:690px){.traffic .mapbox{display:none}#journey{bottom:90px;padding:9px 11px}#jBoard b{min-width:84px;font-size:12px}#jBoard strong{min-width:69px;padding:8px 5px}#jActions button{font-size:12px}}
+@media(pointer:coarse){.traffic #touch{bottom:222px}}
 </style>
 <body>
 <canvas id="world"></canvas><div id="veil"></div><div id="labels"></div>
@@ -29,6 +48,11 @@ dialog{width:min(448px,95vw);padding:18px 18px 14px;max-height:88dvh;overflow:au
 <dialog id="zlist"><header><h2>MUZOO · Bois du Petit-Château</h2><button class="sq" title="Fermer" data-i="close"></button></header><div id="zcolumns"><canvas id="zplan" width="1200" height="735"></canvas><div id="zitems"></div></div>
 <p class="sub">Choisis un numéro ou une espèce. Le gros plan place une caméra virtuelle dans l’habitat. « Depuis l’allée » te ramène côté visiteurs. En cliquant sur le nom de l’animal, tu réactives le suivi automatique. Déplace la souris en maintenant le clic pour reprendre le contrôle de la caméra.</p>
 <p class="sub">Visite extérieure reconstituée à partir du <a target="_blank" href="https://muzoo.ch/wp-content/uploads/2023/09/MUZOO_Plan_zoo2023.pdf">plan de MUZOO de 2023</a>, du <a target="_blank" href="https://muzoo.ch/animals/">répertoire des espèces</a> et des tracés © contributeurs OpenStreetMap. Les clôtures suivent les tracés disponibles. Bassins, hauteurs, végétation, aménagements et animaux sont illustratifs. Les effectifs et les positions ne sont pas ceux d’un relevé en temps réel. Le musée et le vivarium ne sont pas visitables à l’intérieur.</p></dialog>
+<section id="journey" class="glass" hidden aria-label="Transports">
+ <div id="jHeader"><span id="jTitle"></span><button id="jExit" title="Revenir au quai ou à l’aéroport" aria-label="Quitter le suivi">×</button></div>
+ <div id="jBoard"><button id="board0"><b id="destination0"></b><span id="time0"></span><strong id="button0"></strong></button><button id="board1"><b id="destination1"></b><span id="time1"></span><strong id="button1"></strong></button></div>
+ <div id="jActions"><button id="jMain"></button><button id="jSecond"></button><button id="jThird"></button></div>
+</section>
 <button id="transit" hidden></button><div class="glass hint" id="hint"></div><div class="glass" id="notice" hidden></div>
 <div class="topo">© <a href="https://www.swisstopo.admin.ch/" target="_blank">swisstopo</a> &nbsp;·&nbsp; © <a href="https://www.openstreetmap.org/copyright" target="_blank">contributeurs OpenStreetMap</a></div>
 <dialog id="find"><header><h2>Explorer la ville</h2><button class="sq" data-i="close" title="Fermer"></button></header><input type="search" id="query" placeholder="Lieu, rue ou numéro d’adresse" autocomplete="off"><h3 id="caption">Lieux à découvrir</h3><div id="results"></div><div class="sub">Choisis un résultat pour le rejoindre dans le mode actuel.</div></dialog>
@@ -39,7 +63,7 @@ dialog{width:min(448px,95vw);padding:18px 18px 14px;max-height:88dvh;overflow:au
 <p>À pied, le bouton appareil photo ouvre Google Street View en ligne à proximité du point observé, dans la direction du regard. La couverture et la date des images varient selon les rues.</p>
 <h3>À propos de la maquette</h3>
 <p>Les volumes et les toitures proviennent de swissBUILDINGS3D 3.0 (secteur levé en 2023). Sept photos sont projetées sur Espacité, la gare et les immeubles des numéros 45, 47 et 55 de la rue Numa-Droz. Des motifs de ces façades sont réutilisés ailleurs. La végétation et les tracés au sol sont reconstitués. Les ponts, les tunnels et les entrées peuvent être imprécis. La visite ne tient pas compte des droits de passage.</p>
-<p><b>Gare CFF</b> · Traverse le hall, continue tout droit et tourne à gauche au fond du passage pour monter sur le quai des voies 1 et 2. Le bouton au-dessus de la vue permet aussi de rejoindre le quai. Le hall et les escaliers sont reconstitués. Les trains et les avions aux Éplatures sont présentés à l’arrêt. Leurs positions et leurs destinations sont illustratives.</p>
+<p><b>Gare CFF</b> · Traverse le hall, continue tout droit et tourne à gauche au fond du passage pour monter sur le quai des voies 1 et 2. Le bouton au-dessus de la vue permet aussi de rejoindre le quai. Le hall et les escaliers sont reconstitués. Choisis Monter quand les portes sont ouvertes. Les flèches permettent de se déplacer dans la voiture. Le trajet est un court aller-retour simulé. Descendre est disponible à quai. Aux Éplatures, choisis Décollage ou Atterrissage pour observer la manœuvre. Fais glisser la souris pour tourner autour de l’avion. Échap termine le suivi. Les horaires et destinations sont illustratifs.</p>
 <p><b>MUZOO</b> · Treize modèles 3D texturés complètent les animaux dessinés pour la visite. Les effectifs et les animations sont simulés.</p>
 <details><summary>Photographies et modèles 3D · Crédits</summary><p class="sub">Photographies redimensionnées et projetées sur le bâti. Les adaptations conservent la licence de chaque cliché. Maillages issus de Sketchfab via Objaverse, simplifiés, repositionnés, texturés et animés pour cette visite. Les poses, les espèces apparentées utilisées pour certaines variantes et les aménagements sont illustratifs.</p><div class="sub" id="media" style="overflow-wrap:anywhere;line-height:1.7"></div></details><p class="sub">© swisstopo · swissALTI3D, SWISSIMAGE, swissBOUNDARIES3D et Répertoire officiel des adresses de bâtiments. Géométries et photos de dates différentes. Repères, arbres et voies adaptés des données © contributeurs OpenStreetMap, sous licence ODbL. Le contour communal figure en blanc sur le plan. Hors de ce périmètre, la couverture est partielle.</p></dialog>
 <div id="loading"><span class="cross"></span><h1>La Chaux-de-Fonds</h1><div id="loadmsg">Chargement du relief du Jura…</div><progress id="progress" value="10" max="100"></progress></div>

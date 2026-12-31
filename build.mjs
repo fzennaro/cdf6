@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const read = path => readFileSync(path,'utf8')
 const testing=process.argv.includes('--test-page')
-const code = ['app.js','zoo.js','animation.js','landmarks.js','collection.js','transport.js'].map(name=>read('src/'+name)).join('\n')
+const code = ['app.js','zoo.js','animation.js','landmarks.js','collection.js','transport.js','vehicles.js'].map(name=>read('src/'+name)).join('\n')
   .replace('ZOO_DATA',()=>read('data/zooData.json'))
 const result = await build({
   stdin:{contents:code+(testing?'\n'+read('tests/simulation.js'):''), resolveDir:process.cwd()+'/src', sourcefile:'visite.js'},

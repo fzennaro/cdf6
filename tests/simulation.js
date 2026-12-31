@@ -24,3 +24,29 @@ window.gareStep=(u,d,r)=>{
  for(let j=0;j<n;j++)move(dx,dz)
  dirty=true;return [...stationXY(X,Z),walkLevel(X,Z)]
 }
+window.travelTime=(time,air=false)=>{
+ if(air){airClock=time;positionPlanes()}else{railClock=time;positionTrains()}
+ dirty=true
+ return {rail:trains.map(t=>[t.state.u,t.state.open]),alt:aircraft.map(a=>a.state.y),touchdown,circuit}
+}
+window.surveyTrip=()=>{
+ let out={min:1e6,below:[],invalid:[],collision:[],points:0}
+ scene.traverse(o=>{if(o.geometry?.boundingSphere&&!Number.isFinite(o.geometry.boundingSphere.radius))out.invalid.push(o.id)})
+ for(let t=0;t<circuit;t+=.4){
+  const a=flight(t);if(a.y<2)continue
+  const [x,z]=runway(a.u,a.d)
+  const y=20+4.7*clamp((a.s-50)/(touchdown-50),0,1)+a.y
+  out.points++
+  let h=roof(x,z)
+  out.min=Math.min(out.min,y-h)
+  if(y<h+.3)out.below.push([t,x,z,y,h])
+ }
+ for(let k of [0,1,3,5]){
+  for(let u=0;u<=294;u+=2){
+   const {d,rise}=track(k,u),[x,z]=world(u,d)
+   const h=roof(x,z)
+   if(h>rise-4.65&&h<rise-.95)out.collision.push([k,u,h])
+  }
+ }
+ return out
+}

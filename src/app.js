@@ -416,7 +416,7 @@ function initShadow(){
 let shadowX=1e5,shadowZ=1e5,shadowH=-1
 function shadows(){
  let size=zooActive?43:altitude>260?1000:altitude>85?520:146,dx=Math.sin(yaw)*size*.36,dz=-Math.cos(yaw)*size*.36
- if(dist(X+dx-shadowX,Z+dz-shadowZ)<size*.28&&shadowH==size)return
+ if(!movingShadows()&&dist(X+dx-shadowX,Z+dz-shadowZ)<size*.28&&shadowH==size)return
  shadowX=X+dx;shadowZ=Z+dz;shadowH=size
  light.left=light.bottom=-size;light.top=light.right=size;light.updateProjectionMatrix()
  let look=new V(shadowX,height(X,Z),shadowZ)
@@ -493,6 +493,7 @@ function select(p){
 let noteTimer
 function notice(s){clearTimeout(noteTimer);$('notice').textContent=s;$('notice').hidden=false;noteTimer=setTimeout(()=>$('notice').hidden=true,3000)}
 function mode(w){
+ clearTrip()
  camera.fov=61;camera.updateProjectionMatrix()
  $('streetview').hidden=!w
  walking=w;$('fly').classList.toggle('sel',!w);$('walk').classList.toggle('sel',w)
@@ -541,6 +542,7 @@ function jump(p,street=walking){
  notice(n);dirty=true
 }
 function switchMode(w){
+ if(onboard||watchPlane>=0){endTrip();if(w)return}
  if(zooActive){zooStop(zooIndex,false);exitZoo()}
  if(w===walking)return
  if(w&&target&&dist(X-target[1],Z-target[2])<220){jump(target,true);return}
@@ -551,6 +553,8 @@ function switchMode(w){
 }
 let keys={},held=0,joyX=0,joyY=0,dirty=true,lastX=1e5,lastZ=1e5,lastTime=0,prevHUD=0,streetName='Centre-ville',updateLand
 function move(dx,dz){
+ if(onboard)return railMove(dx,dz)
+ if(watchPlane>=0)return
  let nx=clamp(X+dx,-5930,5930),nz=clamp(Z+dz,-7930,4930)
  if(walking){
   if(blocked(nx,nz)){
@@ -561,6 +565,7 @@ function move(dx,dz){
  }X=nx;Z=nz
 }
 function zoom(dt){
+ if(watchPlane>=0){flightDistance=clamp(flightDistance*Math.exp(-dt),.67,2.8);dirty=true;return}
  if(zooActive){camera.fov=clamp(camera.fov*Math.exp(-dt*1.5),10,78);camera.updateProjectionMatrix();dirty=true;return}
  if(walking){let d=clamp(dt*13,-6,6),n=Math.ceil(Math.abs(d)/.5);for(let i=0;i<n;i++)move(Math.sin(yaw)*d/n,-Math.cos(yaw)*d/n)}
  else altitude=clamp(altitude*Math.exp(-dt*1.65),6,2250)
@@ -568,6 +573,7 @@ function zoom(dt){
 }
 function frame(now){
  requestAnimationFrame(frame)
+ advanceTraffic(now)
  animateZoo(now)
  animateWater(now)
  let dt=Math.min(.06,(now-lastTime)*.001);lastTime=now
@@ -575,6 +581,7 @@ function frame(now){
  let f=a-b-joyY,side=r-l+joyX
  let vert=held+(keys.f?1:0)-(keys.r?1:0)
  if(f||side||turn)follow=false
+ if(watchPlane>=0){flightOrbit+=(turn+side)*dt*1.3;flightElevation=clamp(flightElevation+f*dt,.03,1.2);turn=0;side=0;f=0}
  if(turn){yaw+=turn*dt*1.55;dirty=true}
  if(vert)zoom(vert*dt)
  if(f||side){
@@ -583,10 +590,11 @@ function frame(now){
   dirty=true
  }
  if(!dirty)return
+ if(onboard||watchPlane>=0)transportCamera()
  let g=walking?walkLevel(X,Z):height(X,Z),goal=g+altitude
  if(!walking&&altitude<100)goal=Math.max(goal,roof(X,Z)+2)
- eye+=(goal-eye)*Math.min(1,dt*(walking?14:9));eye=Math.max(eye,g+(zooActive?.34:1.4))
- dirty=Math.abs(goal-eye)>.02
+ if(!onboard&&watchPlane===-1){eye+=(goal-eye)*Math.min(1,dt*(walking?14:9));eye=Math.max(eye,g+(zooActive?.34:1.4))
+ dirty=Math.abs(goal-eye)>.02}else dirty=true
  if(dist(X-lastX,Z-lastZ)>74){updateLand();lastX=X;lastZ=Z}
  if(altitude<210&&dist(X-roadX,Z-roadZ)>46)paintRoads(X,Z)
  U.fade.value=walking?1:0
@@ -596,10 +604,10 @@ function frame(now){
   let p=m.geometry.boundingSphere.center
   m.visible=dist(X-p.x,Z-p.z)<(walking?1650:Math.max(2800,altitude*5))
  }
- renderer.render(scene,camera);drawTags();stationUi()
+ renderer.render(scene,camera);drawTags();stationUi();trafficUi()
  if(now-prevHUD>230||!dirty&&!f&&!side&&!vert&&!turn&&!zroot.visible&&!spray.visible){
   prevHUD=now;let near=nearby(X,Z,95,true)[0];streetName=near?near[3][0]:'La Chaux-de-Fonds'
-  $('street').textContent=streetName;$('alt').textContent=Math.round(g+1000)+' m · '+(walking?'À pied':'Survol à '+Math.round(altitude)+' m')
+  $('street').textContent=onboard?'À bord · '+onboard.train.line.name:watchPlane>=0?'Les Éplatures':streetName;$('alt').textContent=Math.round(g+1000)+' m · '+(onboard?'Train':watchPlane>=0?'Suivi aérien':walking?'À pied':'Survol à '+Math.round(altitude)+' m')
   paintMap($('mini'),X,Z,Math.max(475,altitude*3.7),false)
  }
 }
@@ -653,7 +661,7 @@ function controls(){
  canvas.onpointerdown=e=>{pointer=e;canvas.setPointerCapture(e.pointerId)}
  canvas.onpointermove=e=>{
   if(!pointer||e.pointerId!==pointer.pointerId)return
-  follow=false;let dir=$('invertMouse').checked?1:-1; yaw+=dir*(e.clientX-pointer.clientX)*.004;pitch=clamp(pitch-dir*(e.clientY-pointer.clientY)*.004,-1.53,1.4);pointer=e;dirty=true
+  follow=false;let dir=$('invertMouse').checked?1:-1; if(watchPlane>=0){flightOrbit+=dir*(e.clientX-pointer.clientX)*.005;flightElevation=clamp(flightElevation+dir*(e.clientY-pointer.clientY)*.004,.03,1.2);pointer=e;dirty=true;return} yaw+=dir*(e.clientX-pointer.clientX)*.004;pitch=clamp(pitch-dir*(e.clientY-pointer.clientY)*.004,-1.53,1.4);pointer=e;dirty=true
  }
  canvas.onpointerup=canvas.onpointercancel=()=>pointer=null
  canvas.onwheel=e=>{e.preventDefault();zoom(clamp(-e.deltaY*.0015,-.5,.5))}
@@ -708,7 +716,7 @@ function controls(){
   let k=e.key.length==1?e.key.toLowerCase():e.key
   if(k==' '||k.startsWith('Arrow')||k=='Enter')e.preventDefault()
   if(!e.repeat){
-   if(k==' ')switchMode(!walking);if(k=='m')$('map').click();if(k=='Enter')$('search').click();if(k=='Escape'){select(null);dirty=true}
+   if(k==' ')switchMode(!walking);if(k=='m')$('map').click();if(k=='Enter')$('search').click();if(k=='Escape'){if(onboard||watchPlane>=0)endTrip();else select(null);dirty=true}
   }keys[k]=true
  }
  window.onkeyup=e=>keys[e.key.length==1?e.key.toLowerCase():e.key]=false

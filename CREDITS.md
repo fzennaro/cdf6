@@ -40,4 +40,4 @@ Chaque fichier `.gz` de ce répertoire contient, en petit-boutiste, le nombre de
 
 ## Géographie
 
-© swisstopo et [© contributeurs OpenStreetMap](https://www.openstreetmap.org/copyright). Les positions des voies, des quais et des avions ont été adaptées des géométries OpenStreetMap et sont disponibles sous [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) dans `src/transport.js` et `src/station.js`. Les autres sources géographiques figurent dans le [guide du projet](README.md).
+© swisstopo et [© contributeurs OpenStreetMap](https://www.openstreetmap.org/copyright). Les positions des voies, des quais et des avions ont été adaptées des géométries OpenStreetMap et sont disponibles sous [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) dans `src/transport.js`, `src/traffic.js` et `src/station.js`. Les autres sources géographiques figurent dans le [guide du projet](README.md).

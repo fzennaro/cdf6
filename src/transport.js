@@ -129,63 +129,26 @@ function transitModels(part,sign){
    }
   }
  }
- for(let d of [34.1,44.78,49.1,61,65.1,76.7]){
-  block(64,-5.86,d,194,.26,3.2,0x615d56)
-  for(let j=0;j<234;j++)block(j*.79-25,-5.694,d,.24,.13,2.47,0x71655c)
-  for(let s of [-1,1])block(64,-5.592,d+s*(d<46?.5:.717),194,.139,.095,silver)
-  for(let h of [.63,1.56])block(62,h,d,198,.023,.023,iron)
- }
-
- // Convoys are stationary. Each cab has a rounded nose, windscreen and lamps.
- function train(start,d,count,color,line,destination){
-  for(let j=0;j<count;j++){
-   const u=start+j*20.44+10
-   block(u,-3.19,d,19.96,2.92,2.74,white)
-   block(u,-1.69,d,19.95,.25,2.55,silver)
-   block(u,-4.76,d,19.62,.42,2.3,iron)
-   block(u,-3.29,d,19.98,1.36,2.762,0x16242f)
-   block(u,-4.31,d,19.97,.32,2.76,color)
-   block(u,-2.08,d,20,.18,2.76,color)
-   for(let a of [-7.6,-6.2,6.2,7.6])rod(u+a,-5.065,d,.433,2,black,pi/2)
-   for(let s of [-1,1]){
-    for(let a of [-8.37,-4.22,-2.12,0,2.12,4.22,8.37]){
-     block(u+a,-3.22,d+s*1.389,1.84,1.04,.024,0x405362)
-     block(u+a,-2.84,d+s*1.41,1.76,.055,.013,0x8c999c)
-     block(u+a-.53,-3.48,d+s*1.41,.66,.38,.016,0x253746)
-    }
-    for(let a of [-6.24,6.24]){
-     block(u+a,-3.58,d+s*1.4,1.77,2.44,.08,color)
-     for(let b of [-.4,.4])block(u+a+b,-3.19,d+s*1.452,.568,.91,.03,0x1a2b38)
-     block(u+a,-3.58,d+s*1.454,.049,2.43,.024,black)
-     block(u+a,-4.86,d+s*1.413,1.84,.09,.27,silver)
-    }
-    signAt('2',u+5.02,-2.44,d+s*1.455,.36,.44,s<0?pi:0)
-    signAt(line+'  '+destination,u,-2.395,d+s*1.42,3.62,.36,s<0?pi:0,'#171d1f','#ffd37d')
-    if((j===0&&s===-1)||(j===count-1&&s===1)){
-     at(new T.SphereGeometry(1,28,18).scale(1.86,1.55,1.371),u+s*9.95,-3.3,d,color)
-     at(new T.SphereGeometry(1,30,18).scale(1.52,.91,1.314),u+s*10.28,-2.977,d,0x162633)
-     for(let k of [-1,1])at(new T.SphereGeometry(.158,12,6),u+s*11.18,-3.91,d+.78*k,0xfff6cd)
-     block(u+s*11.57,-4.46,d,1,.31,.43,black)
-     signAt(line+'  '+destination,u+11.756*s,-2.62,d,1.88,.245,s*pi/2,'#192732','#ffdb75')
-    }
+ // Continue the rails past the points at the eastern end.
+ for(let k=0;k<6;k++){
+  for(let u=-30;u<310;u+=5){
+   const a=track(k,u),b=track(k,u+5)
+   const angle=-Math.atan2(b.d-a.d,5),slope=Math.atan2(b.rise-a.rise,5)
+   const len=dist(5,b.d-a.d),mid=(a.d+b.d)/2,h=(a.rise+b.rise)/2
+   block(u+2.5,-5.87+h,mid,len+.09,.29,3.22,0x615d56,0,slope,angle)
+   for(let j=0;j<6;j++){
+    const f=(j+.5)/6
+    block(u+5*f,-5.694+a.rise+(b.rise-a.rise)*f,a.d+(b.d-a.d)*f,.219,.121,2.42,0x71655c,0,slope,angle)
    }
-   if(j>0)block(u-10.22,-3.27,d,.62,2.87,2.42,black)
-   block(u,-1.387,d,4.6,.44,1.83,0x717878)
-   if(j===0){
-    block(u+3,-.74,d,2,.07,.075,iron,0,.74)
-    block(u+3,.136,d,2,.07,.075,red,0,-.74)
-    block(u+2.22,.735,d,.15,.07,1.83,black)
-   }
+   for(let sign of [-1,1])block(u+2.5,-5.592+h,mid+sign*(k<2?.5:.717),len+.09,.139,.095,silver,0,slope,angle)
+   for(let y of [.63,1.56])block(u+2.5,h+y,mid,len+.066,.023,.023,iron,0,slope,angle)
   }
  }
- train(30,34.08,3,red,'R','Le Locle')
- train(9,44.8,4,0xc82832,'R','Neuchâtel')
- train(-5,61,4,red,'RE','Bienne')
- train(25,76.68,4,0xbc3439,'R','Delémont')
  // General aviation on the apron. Local X runs from tail to nose.
- function plane(px,pz,angle,c,jet=false){
-  const y=height(px,pz)+.034,t=jet?1.49:1
+ function plane(px,pz,angle,c,jet=false,moving=null){
+  const y=moving?0:height(px,pz)+.034,t=moving?1:jet?1.49:1
   function item(g,x,h,z,color,rx=0,rz=0,da=0){
+   if(moving)return moving.part(g,x,h,z,color,da,rx,rz)
    part(g.scale(t,t,t),px+t*(x*Math.cos(angle)+z*Math.sin(angle)),y+h*t,pz+t*(-x*Math.sin(angle)+z*Math.cos(angle)),color,angle+da,rx,rz)
   }
   function beam(x,h,z,w,b,k,col,rx,rz,a){item(new T.BoxGeometry(w,b,k),x,h,z,col,rx,rz,a)}
@@ -218,17 +181,18 @@ function transitModels(part,sign){
   }
   if(!jet){
    oval(3.824,1.48,0,.334,.225,.225,c)
-   for(let k=0;k<3;k++)beam(3.838,1.48+.61*Math.cos(k*2.094),.61*Math.sin(k*2.094),.065,1.13,.119,black,k*2.094)
+   if(!moving)for(let k=0;k<3;k++)beam(3.838,1.48+.61*Math.cos(k*2.094),.61*Math.sin(k*2.094),.065,1.13,.119,black,k*2.094)
   }
  }
  plane(-1859,1966,2.2,0xbe2531)
  plane(-1838,1949,2.36,0x213c63,true)
  plane(-1880,1983,2.01,0x244778)
- plane(-1901,1996,2.4,0xc73129,true)
- plane(-1943,2029,.68,0xb42925)
+ startTraffic(plane)
+ runwaySurface()
  plane(-1749,1883,2.44,0x255988)
 }
 function visitorStart(p){
+ if(p===visitors[1]&&!trains.slice(0,2).some(t=>t.state?.open))railClock=0
  let [n]=p,k=visitors.findIndex(v=>v[0]===n)
  if(k<0&&n!=='Gare de La Chaux-de-Fonds'&&n!=='Les Éplatures Airport')return
  mode(true);altitude=1.72;pitch=.012;yaw=pi-stationYaw
@@ -245,7 +209,7 @@ function visitorStart(p){
 }
 function stationUi(){
  const [u,d]=stationXY(X,Z),b=$('transit')
- b.hidden=!walking||zooActive||Math.abs(u)>137||d< -38||d>43||(d<23&&Math.abs(u)>15)
+ b.hidden=!!onboard||watchPlane!==-1||!walking||zooActive||Math.abs(u)>137||d< -38||d>43||(d<23&&Math.abs(u)>15)
  if(b.hidden)return
  let i=d<1?0:(d<36||u<14&&d<42?1:2)
  b.textContent=['Entrer dans la gare   →','Accéder aux quais   →','←   Retour au hall'][i]

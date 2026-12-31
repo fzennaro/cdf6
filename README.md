@@ -15,11 +15,17 @@ Promenade en français dans la ville et visite de MUZOO. Le relief et les volume
 - **Lieux** propose notamment la Tour Espacité, la Grande Fontaine et la gare. **Entrée** ouvre la recherche, **M** le plan. Cliquer sur le plan pour se déplacer.
 - **MUZOO** ouvre la visite. **Parc** affiche les 23 étapes. **Depuis l’allée** quitte le gros plan. En gros plan, la caméra suit l’animal. Faire glisser la vue pour reprendre la main et cliquer sur le nom pour se recentrer.
 
-Choisir **Gare de La Chaux-de-Fonds** dans **Lieux**. Avancer entre les montres, traverser le hall, continuer dans le passage souterrain et tourner à gauche au fond. L’escalier mène au quai des voies 1 et 2. Les raccourcis **Gare · Hall et passage** et **Gare · Quais et trains** y donnent directement accès. Les deux autres quais sont visibles. Les trains restent en stationnement.
+Choisir **Gare de La Chaux-de-Fonds** dans **Lieux**. Avancer entre les montres, traverser le hall, continuer dans le passage souterrain et tourner à gauche au fond. L’escalier mène au quai des voies 1 et 2. Les raccourcis **Gare · Hall et passage** et **Gare · Quais et trains** y donnent directement accès. Les deux autres quais sont visibles. Quatre rames circulent en alternance sur de courts tronçons à la sortie de la gare. Le cycle simulé dure une minute.
+
+Sur le quai, choisir **Monter** pendant l’ouverture des portes de la voie 1 ou 2. **Partir** permet d’écourter l’attente. Les flèches ou ZQSD permettent de marcher dans l’allée. **Vue fenêtre** oriente la caméra vers le paysage. Au retour, choisir **Descendre**. Pour quitter la visite à bord à tout moment, utiliser **Échap** ou la croix.
+
+![À bord de la rame](docs/voiture.jpg)
 
 ![Quai des voies 1 et 2](docs/quai.jpg)
 
-**Aéroport des Éplatures** ouvre une vue sur les avions stationnés. Les positions des avions, le matériel roulant, les destinations et l’aménagement intérieur de la gare sont illustratifs.
+**Aéroport des Éplatures** donne accès au tour de piste d’un monomoteur et d’un jet. **Suivre** conserve le moment actuel. **Décollage** et **Atterrissage** déplacent la simulation au début de la manœuvre choisie. Faire glisser la souris pour tourner autour de l’appareil, utiliser la molette pour régler la distance et **Échap** pour revenir sur le tarmac.
+
+Les mouvements, les horaires et les destinations sont fictifs. Les trajets ferroviaires reviennent à la gare de départ et ne desservent pas les villes indiquées. Les positions des avions, les trajectoires de vol, le matériel roulant et l’aménagement intérieur de la gare sont illustratifs.
 
 ![Avions des Éplatures](docs/avions.jpg)
 
@@ -41,7 +47,9 @@ Le fichier autonome est produit dans `dist/La-Chaux-de-Fonds-3D.html`. La versio
 | --- | --- |
 | `src/app.js` | Scène Three.js, terrain, bâtiments, navigation et recherche |
 | `src/landmarks.js` | Détails de la tour, de la gare et de la fontaine |
-| `src/transport.js` | Hall de la gare, passage, quais, rames et avions |
+| `src/transport.js` | Hall, passage, quais, voies et avions |
+| `src/traffic.js` | Horaires, courbes des voies, phases du tour de piste |
+| `src/vehicles.js` | Rames, portes, animations, caméras et commandes |
 | `src/collection.js` | Chargement des modèles 3D, textures, animation et crédits |
 | `src/zoo.js` | Parc, clôtures, plan et étapes |
 | `src/wildlife.js` | Maillages, profils anatomiques et pelages |
