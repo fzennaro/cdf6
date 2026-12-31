@@ -50,3 +50,11 @@ window.surveyTrip=()=>{
  }
  return out
 }
+
+window.railQA={
+ jump(i){jump(visitors[i],true)},
+ next(){nextStop(onboard.train.run);onboard.train.run.t=2;positionTrains();dirty=true;return onboard.train.state.here},
+ go(t){const r=onboard.train.run;r.t=t;positionTrains();dirty=true},
+ flight(index){startPilot(index);keys.z=true;keys.ArrowUp=true;flyManual(14);keys={};dirty=true;return {...pilot}},
+ info(){return [X,eye,Z,watchPlane,onboard?.train.state.here,pilot?.agl]}
+}

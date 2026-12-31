@@ -4,14 +4,14 @@ import { fileURLToPath } from 'node:url'
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const read = path => readFileSync(path,'utf8')
 const testing=process.argv.includes('--test-page')
-const code = ['app.js','zoo.js','animation.js','landmarks.js','collection.js','transport.js','vehicles.js'].map(name=>read('src/'+name)).join('\n')
+const code = ['app.js','zoo.js','animation.js','landmarks.js','collection.js','transport.js','vehicles.js','regional.js','pilot.js'].map(name=>read('src/'+name)).join('\n')
   .replace('ZOO_DATA',()=>read('data/zooData.json'))
 const result = await build({
   stdin:{contents:code+(testing?'\n'+read('tests/simulation.js'):''), resolveDir:process.cwd()+'/src', sourcefile:'visite.js'},
   bundle:true, minify:true, write:false, target:'es2022'
 })
 const js = '/*'+read('node_modules/three/LICENSE')+'*/\n'+result.outputFiles[0].text
-const files = ['h.gz','map.gz','city.gz','base.jpg','detail.jpg']
+const files = ['h.gz','map.gz','city.gz','base.jpg','detail.jpg','region.jpg','region.gz','routes.gz']
 const data = files.map(path=>readFileSync('data/'+path).toString('base64'))
 for(const dir of ['photos','nature']){
  const index=JSON.parse(read('data/'+dir+'/index.json'))

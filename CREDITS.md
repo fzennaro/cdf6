@@ -41,3 +41,9 @@ Chaque fichier `.gz` de ce répertoire contient, en petit-boutiste, le nombre de
 ## Géographie
 
 © swisstopo et [© contributeurs OpenStreetMap](https://www.openstreetmap.org/copyright). Les positions des voies, des quais et des avions ont été adaptées des géométries OpenStreetMap et sont disponibles sous [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) dans `src/transport.js`, `src/traffic.js` et `src/station.js`. Les autres sources géographiques figurent dans le [guide du projet](README.md).
+
+### Extension ferroviaire
+
+Les lignes, les arrêts et les empreintes de bâtiments de `data/routes.gz` sont adaptés de l’[extrait du canton de Neuchâtel](https://download.openstreetmap.fr/extracts/europe/switzerland/neuchatel-latest.osm.pbf) publié par OpenStreetMap France, © contributeurs OpenStreetMap, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Le JSON compressé contient les tracés échantillonnés en mètres, les arrêts indexés sur chaque tronçon, les bâtiments simplifiés et la végétation estimée.
+
+© Office fédéral de topographie swisstopo. Les fichiers `data/region.gz` et `data/region.jpg` proviennent de [swissALTI3D](https://data.geo.admin.ch/api/stac/v0.9/collections/ch.swisstopo.swissalti3d) et de [SWISSIMAGE](https://data.geo.admin.ch/api/stac/v0.9/collections/ch.swisstopo.swissimage-dop10), rééchantillonnés à 8 et 4 mètres. Le relief est codé en différences sur une grille de 2 751 × 2 376 points. Les altitudes locales sont relatives à 1 000 m. Les profils des avions et des cabines sont créés pour le projet.

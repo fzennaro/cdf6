@@ -1,4 +1,5 @@
 import {lines,track,service,flight,runway,circuit,touchdown,period} from './traffic.js'
+import {railCab,airframe} from './bodywork.js'
 let railClock=0,airClock=6,lastTraffic=0,onboard=null,watchPlane=-1
 const trains=[],aircraft=[]
 let movableMaterial
@@ -37,7 +38,7 @@ function panel(group,text,x,y,z,w,h,rot,fg='#ffffff',bg='#132b40'){
   signMaps.set(key,new T.MeshBasicMaterial({map}))
  }
  const m=new T.Mesh(new T.PlaneGeometry(w,h),signMaps.get(key))
- m.position.set(x,y,z);m.rotation.y=rot;group.add(m)
+ m.position.set(x,y,z);m.rotation.y=rot;group.add(m);return m
 }
 const doorOffset=6.24,carLength=20.44
 function coach(line,j){
@@ -45,6 +46,11 @@ function coach(line,j){
  const {box,part,finish}=batch(root)
  const dark=0x1a2936,metal=0x859298,ivory=0xf0eee5,c=line.color,platform=line.route===1?-1:1
  const doorL=batch(root),doorR=batch(root)
+ const signs=[]
+ function destination(text,x,y,z,w,h,angle,fg,bg){
+  const out=panel(root,text,x,y,z,w,h,angle,fg,bg)
+  if(line.route<2)signs.push({out,back:panel(root,'La Chaux-de-Fonds',x,y,z,w,h,angle,fg,bg)})
+ }
  const title=(line.route===3?'RE   ':'R   ')+line.name
  box(0,.64,0,20,.18,2.76,0x59616a)
  box(0,.744,0,19.98,.04,.86,0x454f60)
@@ -70,7 +76,7 @@ function coach(line,j){
    box(x,2.24,side,.158,1.23,.12,dark)
    box(x,2.27,s*1.26,.104,1.19,.05,ivory)
   }
-  panel(root,title,0,2.9,s*1.43,3.3,.248,s<0?pi:0,'#ffda72','#12191b')
+  destination(title,0,2.9,s*1.43,3.3,.248,s<0?pi:0,'#ffda72','#12191b')
   for(let a of [-doorOffset,doorOffset]){
    for(let dir of [-1,1]){
     const leaf=s===platform?(dir===1?doorR:doorL).box:box
@@ -100,14 +106,9 @@ function coach(line,j){
   box(s*9.88,2,0,.14,2.73,2.76,0xb2bab8)
   box(s*9.77,1.94,0,.081,2.37,1.086,dark)
   box(s*9.71,2.27,0,.04,.86,.77,0x40586b)
-  panel(root,'La Chaux-de-Fonds',s*9.66,3,0,2.38,.276,-s*pi/2,'#fdcf67')
-  if(cab){
-   part(new T.SphereGeometry(1,24,16).scale(1.86,1.55,1.371),s*9.95,1.94,0,c)
-   part(new T.SphereGeometry(1,24,16).scale(1.52,.91,1.314),s*10.28,2.263,0,0x162633)
-   for(let k of [-1,1])part(new T.SphereGeometry(.158,12,6),s*11.18,1.33,.78*k,0xfff6cd)
-   box(s*11.57,.78,0,1,.31,.43,dark)
-   panel(root,title,11.8*s,2.62,0,1.88,.245,s*pi/2,'#ffdb75','#192732')
-  }else box(s*10.14,1.97,0,.382,2.87,2.42,dark)
+  destination(line.name,s*9.66,3,0,2.38,.276,-s*pi/2,'#fdcf67')
+  if(cab)railCab(part,s,c)
+  else box(s*10.14,1.97,0,.382,2.87,2.42,dark)
  }
  if(j===0){
   box(3,4.5,0,2,.07,.075,dark,.74)
@@ -115,7 +116,7 @@ function coach(line,j){
   box(2.22,5.975,0,.15,.07,1.83,dark)
  }
  finish()
- return {root,left:doorL.finish(),right:doorR.finish()}
+ return {root,signs,left:doorL.finish(),right:doorR.finish()}
 }
 
 function startTraffic(makePlane){
@@ -137,7 +138,7 @@ function startTraffic(makePlane){
   }`)
  for(const line of lines){
   const cars=Array.from({length:line.count},(_,j)=>coach(line,j))
-  trains.push({line,cars})
+  trains.push({line,cars,run:runs[line.route]})
  }
  for(let jet of [false,true]){
   const g=batch(scene),root=g.group
@@ -149,12 +150,12 @@ function startTraffic(makePlane){
     const a=2*pi*i/3
     rotor.box(0,.61*Math.cos(a),.61*Math.sin(a),.065,1.13,.119,0x26282b,0,a)
    }
-   rotor.finish();rotor.group.position.set(3.838,1.48,0)
+   rotor.finish();rotor.group.position.set(3.392,1.422,0)
   }
   g.finish()
   aircraft.push({jet,root,rotor:rotor.group})
  }
- positionTrains();positionPlanes()
+ makePlatforms();positionTrains();positionPlanes()
  wireTraffic()
 }
 function runwaySurface(){
@@ -191,8 +192,9 @@ function runwaySurface(){
  void main(){p=position;stone=shade;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`))
  obj.renderOrder=1
 }
-function positionTrains(){
+function positionTrains(dt=0){
  for(let train of trains){
+  if(train.run){regionalCars(train,dt);continue}
   const {line,cars}=train
   const state=train.state=service(railClock,line)
   for(let i=0;i<cars.length;i++){
@@ -230,10 +232,25 @@ function railMove(dx,dz){
  onboard.d=clamp(onboard.d+dx*Math.sin(theta)+dz*Math.cos(theta),-limit,limit)
 }
 function transportCamera(){
+ if(pilot)return pilotCamera()
+ if(onboard?.outside){
+  const {train}=onboard,{dir}=train.run,{sign,s,leg}=train.state
+  const direction=dir*sign
+  const car=direction>0?train.cars.at(-1):train.cars[0]
+  const point=car.root.localToWorld(new V(7*direction,2,0))
+  const heading=car.root.rotation.y+(direction<0?pi:0)
+  const angle=heading+.59+onboard.orbit
+  X=point.x+20*Math.cos(angle);Z=point.z-20*Math.sin(angle)
+  eye=Math.max(point.y+6,roof(X,Z)+2)
+  yaw=Math.atan2(point.x-X,Z-point.z)
+  pitch=Math.atan2(point.y-eye,20)
+  if(!sampleLine(leg,s)[3])return
+ }
  if(onboard){
   const {car,u,d}=onboard
   const point=car.root.localToWorld(new V(u,2.29,d))
-  yaw-=car.root.rotation.y-onboard.heading
+  if(onboard.outside){yaw=pi/2-car.root.rotation.y;pitch=0}
+  else yaw-=car.root.rotation.y-onboard.heading
   onboard.heading=car.root.rotation.y
   X=point.x;Z=point.z;eye=point.y
  }else if(watchPlane>=0){
@@ -251,17 +268,27 @@ function transportCamera(){
  }
 }
 function clearTrip(){
+ if(pilot){
+  pilot=null
+  for(const plane of aircraft)plane.root.visible=true
+  document.body.classList.remove('piloting','cockpit')
+  positionPlanes()
+ }
+ if(onboard)onboard.train.run.rate=1
  onboard=null;watchPlane=-1
  document.body.classList.remove('passenger','planeView','traffic')
  $('journey').hidden=true
 }
 function board(n){
  const train=trains[n]
- if(!train.state.open)return
+ const stop=platformAt(X,Z)?.index||0
+ if(!train.state.open||train.run.index!==stop){
+  summon(train.run,stop);positionTrains();dirty=true;return
+ }
  let [u]=stationXY(X,Z)
- const index=clamp(Math.floor((u-train.line.start)/carLength),0,train.cars.length-1)
+ const index=stop?1:clamp(Math.floor((u-train.line.start)/carLength),0,train.cars.length-1)
  const car=train.cars[index]
- onboard={train,car,index,u:-3.68,d:0,heading:car.root.rotation.y}
+ onboard={train,car,index,orbit:0,u:-3.68,d:0,heading:car.root.rotation.y}
  document.body.classList.add('passenger')
  select(null);keys={};camera.fov=76;camera.updateProjectionMatrix()
  yaw=pi/2-car.root.rotation.y+(n===0?.25:-.25);pitch=-.062
@@ -270,6 +297,7 @@ function board(n){
 function leaveTrain(){
  const {train,index}=onboard
  if(!train.state.open)return
+ if(train.run.index)return jump(railPlaces.find(p=>p.halt.n===train.line.route&&p.halt.index===train.run.index),true)
  const k=train.line.route
  const u=clamp(train.line.start+index*carLength+10+doorOffset,16,130)
  clearTrip();mode(true)
@@ -291,48 +319,58 @@ function endTrip(){
 function advanceTraffic(now){
  const delta=lastTraffic?Math.min(.25,(now-lastTraffic)*.001):0
  lastTraffic=now
- const railNear=!!onboard||dist(X-480,Z-395)<670
+ const railNear=!!onboard||!!platformAt(X,Z)||dist(X-480,Z-395)<670
  const airNear=watchPlane!==-1||dist(X+1990,Z-2010)<1250
  if(document.hidden||document.querySelector('dialog[open]'))return
  if(railNear||airNear||!walking&&altitude>220){
-  if(railNear||!walking){railClock+=delta;positionTrains()}
-  if(airNear||!walking){airClock+=delta;positionPlanes()}
+  if(railNear||!walking){railClock+=delta;positionTrains(delta)}
+  if(pilot)flyManual(delta)
+  else if(airNear||!walking){airClock+=delta;positionPlanes()}
   dirty=true
  }
 }
 
 
 function wireTraffic(){
+ wirePilot()
  for(let i=0;i<2;i++)$('board'+i).onclick=()=>board(i)
  $('jMain').onclick=()=>{
+  if(pilot)return toggleCabin()
   if(onboard){
    const {train}=onboard
    if(train.state.open)leaveTrain()
-   else {railClock=period*2-train.line.offset+2;positionTrains();dirty=true}
+   else if(!train.state.stopped){nextStop(train.run);train.run.t=2;positionTrains();dirty=true}
   }else watch(watchPlane<0?0:watchPlane,14)
  }
  $('jSecond').onclick=()=>{
+  if(pilot)return startPilot(watchPlane)
   if(onboard){
    const {car,train}=onboard
    const side=train.line.route===0?1:-1
-   onboard.window=!onboard.window
+   if(onboard.outside){onboard.outside=false;onboard.window=false}
+   else if(onboard.window){onboard.window=false;onboard.outside=true;onboard.orbit=0;dirty=true;return}
+   else onboard.window=true
    onboard.u=onboard.window?-2.03:-3.68;onboard.d=onboard.window?.254*side:0
    yaw=(onboard.window?(side===1?pi-.18:.18):pi/2+.25*side)-car.root.rotation.y
    pitch=-.05;dirty=true
   }else watch(watchPlane<0?1:watchPlane,touchdown-9)
  }
  $('jThird').onclick=()=>{
+  if(pilot)return startPilot(1-watchPlane)
   if(onboard){
    const {train}=onboard
-   if(train.state.open){railClock=period*2-train.line.offset+20.55;positionTrains();dirty=true}
+   if(train.state.open)depart(train.run)
+   else train.run.rate=train.run.rate===1?10:train.run.rate===10?40:1
+   positionTrains();dirty=true
   }else if(watchPlane<0)watch(0)
   else watch(1-watchPlane)
  }
+ $('jPilot').onclick=()=>startPilot(Math.max(0,watchPlane))
  $('jExit').onclick=endTrip
 }
 function trafficUi(){
- const [u,d]=stationXY(X,Z)
- const platform=walking&&!onboard&&u>=-6&&u<=134&&d>35.8&&d<42.8&&eye>-4.75
+ const [u,d]=stationXY(X,Z),halt=platformAt(X,Z)
+ const platform=walking&&!onboard&&(!!halt||u>=-6&&u<=134&&d>35.8&&d<42.8&&eye>-4.75)
  const apron=watchPlane!==-1||dist(X+1970,Z-2010)<595&&altitude<195
  const visible=!zooActive&&(platform||apron||!!onboard)
  $('journey').hidden=!visible
@@ -341,30 +379,34 @@ function trafficUi(){
  const set=(id,text)=>{if($(id).textContent!==text)$(id).textContent=text}
  $('jBoard').hidden=!platform;$('jActions').hidden=platform
  $('jExit').hidden=!onboard&&watchPlane<0
- $('jMain').classList.toggle('cta',!onboard||onboard.train.state.open)
+ $('jPilot').hidden=!!onboard||!!pilot
+ $('jMain').classList.toggle('cta',!!onboard&&onboard.train.state.open||!!pilot)
+ $('jMain').disabled=false
+ if(pilot)return pilotHud(set)
  if(platform){
-  set('jTitle','La Chaux-de-Fonds  ·  Départs')
+  set('jTitle',(halt?.name||'La Chaux-de-Fonds')+'  ·  Départs')
   for(let i=0;i<2;i++){
-   const {line,state:s}=trains[i]
-   set('destination'+i,(i+1)+'    '+line.name)
-   set('time'+i,s.open?'Départ dans '+s.seconds+' s':s.status+' · '+s.seconds+' s')
-   set('button'+i,s.open?'Monter  →':'Attendre')
-   $('board'+i).disabled=!s.open
+   $('board'+i).hidden=!!halt&&halt.n!==i
+   const {line,state:s,run}=trains[i]
+   const here=run.index===(halt?.index||0)&&s.open
+   set('destination'+i,here?s.destination:halt&&halt.index===run.stops.length-1?'La Chaux-de-Fonds':line.name)
+   set('time'+i,here?'Départ dans '+s.seconds+' s':'En ligne')
+   set('button'+i,here?'Monter  →':'Faire venir')
   }
  }else if(onboard){
-  const {line,state:s}=onboard.train
-  set('jTitle','Voie '+(line.route+1)+'   ·   '+line.name+'    /    '+(s.open?'Départ dans '+s.seconds+' s':s.status+'   ·   '+Math.round(3.6*s.speed)+' km/h'))
-  set('jMain',s.open?'Descendre':'Avancer au retour')
-  set('jSecond',onboard.window?'Voir l’allée':'Vue fenêtre')
-  $('jThird').hidden=!s.open;set('jThird','Partir')
+  const {run,state:s}=onboard.train
+  set('jTitle',s.stopped?s.here+'  →  '+s.destination+(s.open?'  ·  '+s.seconds+' s':''):s.next+'  ·  '+(s.remaining/1000).toFixed(1)+' km   ·   '+Math.round(3.6*s.speed)+' km/h')
+  set('jMain',s.open?'Descendre':s.stopped?'Portes…':'Arrêt suivant')
+  $('jMain').disabled=s.stopped&&!s.open
+  set('jSecond',onboard.outside?'Voir l’allée':onboard.window?'Vue extérieure':'Vue fenêtre')
+  set('jThird',s.open?'Partir':'Temps ×'+run.rate)
  }else{
   const a=aircraft[Math.max(0,watchPlane)]
   set('jTitle',watchPlane<0?'Éplatures   ·   Tour de piste':(a.jet?'Jet':'Monomoteur')+'   ·   '+a.state.label+'   ·   '+Math.round(a.state.v*3.6)+' km/h')
   set('jMain','Décollage');set('jSecond','Atterrissage')
-  $('jThird').hidden=false;set('jThird',watchPlane<0?'Suivre':a.jet?'Monomoteur':'Jet')
+  set('jThird',watchPlane<0?'Suivre':a.jet?'Monomoteur':'Jet')
  }
 }
-
 
 let previousShadow=0
 function movingShadows(){

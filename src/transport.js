@@ -1,7 +1,7 @@
 import {stationXY,stationPath,world,floorHall,floorQuai,stationYaw,visitors} from './station.js'
 function walkLevel(x,z){
  const h=stationPath(x,z)
- return h==null?height(x,z):h
+ return h==null?(platformAt(x,z)?.y??height(x,z)):h
 }
 function transitModels(part,sign){
  const silver=0xa5acae,white=0xf1f2ee,iron=0x354046,stone=0xc3baa6,blue=0x193654,red=0xdf232b,black=0x171b20
@@ -151,38 +151,7 @@ function transitModels(part,sign){
    if(moving)return moving.part(g,x,h,z,color,da,rx,rz)
    part(g.scale(t,t,t),px+t*(x*Math.cos(angle)+z*Math.sin(angle)),y+h*t,pz+t*(-x*Math.sin(angle)+z*Math.cos(angle)),color,angle+da,rx,rz)
   }
-  function beam(x,h,z,w,b,k,col,rx,rz,a){item(new T.BoxGeometry(w,b,k),x,h,z,col,rx,rz,a)}
-  function oval(x,h,z,w,b,k,col){item(new T.SphereGeometry(1,26,14).scale(w,b,k),x,h,z,col)}
-  oval(.21,1.49,0,3.69,.641,.646,white)
-  item(new T.CylinderGeometry(.6,.143,3.97,22),-2.28,1.61,0,white,0,-pi/2-.084)
-  oval(.2,1.91,0,jet?2.97:1.74,.55,.59,white)
-  oval(jet?2.46:1.14,2.047,0,jet?.87:.697,.364,.543,0x203743)
-  // Tapered tail and wings
-  beam(-3.71,2.34,0,.76,1.75,.125,c,0,.324)
-  beam(-3.39,2.37,0,.115,1.5,.14,white,0,.32)
-  for(let s of [-1,1]){
-   let h=jet?1.27:2.401
-   beam(-3.55,jet?2.77:1.77,1.02*s,.86,.093,2.16,white,0,0,-s*.17)
-   beam(-.115,h+.083,s*3.08,1.45,.123,5.94,white,-s*.041,0,jet?-s*.25:-s*.041)
-   beam(jet?-1.47:-.338,h+.216,s*5.98,1.47,.133,.24,c,-s*.041,0,jet?-s*.25:-s*.041)
-   if(!jet)beam(0,1.833,s*1.95,.074,3.12,.08,silver,s*1.12,0)
-   beam(0,1.381,s*.623,4.21,.117,.041,c)
-   for(let i=0;i<(jet?6:2);i++)oval((jet?1.41:.297)-i*(jet?.458:.81),1.963,s*.54,jet?.142:.364,jet?.158:.27,.067,0x1d3847)
-   if(jet){
-    oval(-1.9,1.91,s*.961,1.013,.39,.385,silver)
-    item(new T.CylinderGeometry(.318,.324,.08,18),-1.29,1.91,s*.961,iron,0,pi/2)
-   }
-  }
-  for(let s of [-1,0,1]){
-   let x=s?-.51:2.49
-   beam(x,.702,s*.771,.103,1.157,.09,silver,s*.43)
-   item(new T.CylinderGeometry(.265,.265,.182,20),x,.26,s*1.016,black,pi/2)
-   item(new T.CylinderGeometry(.123,.123,.196,14),x,.26,s*1.016,silver,pi/2)
-  }
-  if(!jet){
-   oval(3.824,1.48,0,.334,.225,.225,c)
-   if(!moving)for(let k=0;k<3;k++)beam(3.838,1.48+.61*Math.cos(k*2.094),.61*Math.sin(k*2.094),.065,1.13,.119,black,k*2.094)
-  }
+  airframe((g,x,y,z,col,ry=0,rx=0,rz=0)=>item(g,x,y,z,col,rx,rz,ry),jet,c,!moving)
  }
  plane(-1859,1966,2.2,0xbe2531)
  plane(-1838,1949,2.36,0x213c63,true)
@@ -192,7 +161,7 @@ function transitModels(part,sign){
  plane(-1749,1883,2.44,0x255988)
 }
 function visitorStart(p){
- if(p===visitors[1]&&!trains.slice(0,2).some(t=>t.state?.open))railClock=0
+ if(p.halt){mode(true);X=p[1];Z=p[2];yaw=p.halt.angle;pitch=-.06;altitude=1.72;return}
  let [n]=p,k=visitors.findIndex(v=>v[0]===n)
  if(k<0&&n!=='Gare de La Chaux-de-Fonds'&&n!=='Les Éplatures Airport')return
  mode(true);altitude=1.72;pitch=.012;yaw=pi-stationYaw
